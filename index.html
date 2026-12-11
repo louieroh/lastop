@@ -180,6 +180,31 @@ body:has(.fbar) #app{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 
 /* game chooser */
 .gms{display:grid;gap:10px}
+.bmr{margin-top:4px}
+.bmv{position:relative;width:min(250px,66vw);aspect-ratio:1;margin:0 auto 6px}
+.bmv svg{position:absolute;inset:0;width:100%;height:100%;animation:vrot 14s linear infinite}
+.bmv .vr1{transition:none;animation:bmr1 .3s ease var(--b) forwards}@keyframes bmr1{to{stroke:#ff7a6a;fill:#2a0f0c}}
+.bmc{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;z-index:2}
+.bmc b{font-family:var(--num);font-weight:700;font-size:64px;line-height:1;color:var(--ac2)}
+.bmc b.boom{font-family:var(--serif);font-size:40px;color:var(--red);text-shadow:0 0 20px #ff5a3d;animation:bbx .6s cubic-bezier(.2,1.5,.4,1) both}
+.bmc small{font-size:12px;color:var(--mu2);letter-spacing:.14em;margin-top:4px}
+.bmflash{position:absolute;inset:-35%;border-radius:50%;background:radial-gradient(circle,rgba(255,170,90,.9),rgba(220,40,20,.5) 35%,transparent 68%);opacity:0;animation:bmfl 1.2s ease-out var(--b) both;pointer-events:none;z-index:3}
+@keyframes bmfl{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.3)}}
+.rf{position:absolute;transform:translate(-50%,-50%);z-index:2}
+.rf .av{width:34px;height:34px;border-color:var(--ac)}
+.rf.go{animation:rfgo .5s cubic-bezier(.5,0,.8,.3) var(--o) forwards}@keyframes rfgo{to{transform:translate(-50%,40px) scale(.4);opacity:0}}
+.rf.die .av{animation:rfdie .4s ease var(--o) forwards}@keyframes rfdie{to{border-color:#ff7a6a;filter:grayscale(1) brightness(.5) sepia(1) hue-rotate(-30deg);box-shadow:0 0 12px #ff5a3d}}
+.bsec{animation:capf .4s ease var(--o) both}.bsec.red{color:var(--red)}.bsec.red::after{background:linear-gradient(90deg,#8a3a33,transparent)}
+.bos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bos .empty{grid-column:1/-1;animation:capf .4s ease var(--o) both}
+.bo{position:relative;display:grid;justify-items:center;gap:2px;padding:10px 4px 8px;border:1px solid var(--ac);background:linear-gradient(180deg,#2a1f0f,#0d0906);animation:bopop .5s cubic-bezier(.2,1.5,.4,1) var(--o) both}
+@keyframes bopop{from{opacity:0;transform:translateY(-40px) scale(.6)}}
+.bo .av{width:42px;height:42px}.bo b{font-size:13px}.bo i{font-style:normal;font-size:11px;color:var(--mu2);font-family:var(--num)}
+.bo em{font-style:normal;font-family:var(--num);font-weight:700;font-size:24px;color:var(--ac2);line-height:1.1}
+.bo u{text-decoration:none;position:absolute;top:-9px;font-size:10px;font-weight:700;background:var(--gold);color:#1a1408;padding:1px 6px}
+.bo.lastx{box-shadow:0 0 0 1px var(--ac),0 0 22px #d9b56a55}
+.bo.dead{border-color:#8a3a33;background:linear-gradient(180deg,#2a0f0c,#0d0906)}.bo.dead .av{filter:grayscale(1) brightness(.55)}.bo.dead em{color:var(--red)}.bo.dead i{color:var(--red)}
+.bo.me{outline:1px solid var(--ac2);outline-offset:2px}
 .exi{position:fixed;inset:0;z-index:40;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;overflow:hidden;animation:capf .35s ease both}
 .exi.out{animation:exo .7s ease forwards}@keyframes exo{to{opacity:0}}
 .exi-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#3a0d0a 0%,#120604 55%,#000 100%);animation:exbg 1.04s ease-in-out .2s 3}
@@ -534,16 +559,20 @@ function uniqMap(r){
   <div class="ub">${ns.map(n=>{const c=cols[n]||[],dup=c.length>1,win=n===r.win;return `<div class="uc ${dup?'dup':''} ${win?'win':''} ${c.length===1&&!win?'one':''}" style="--x:${dup?T1:T2}s"><div class="us">${c.map(id=>`<span class="uf ${id===pid?'me':''}" style="--a:${(.4+(k++)*.12).toFixed(2)}s">${av(id)}<i>${esc(nm(id))}</i></span>`).join('')}</div><b class="un">${n}</b>${dup?`<em>−${c.length}</em>`:win?`<em>+5</em>`:c.length===1?`<em class="o">+1</em>`:''}</div>`}).join('')}</div>`;
   return{html,end:T3}}
 function bombMap(r){
-  const L=pl().slice().sort((a,b)=>(r.ch[a]||9e15)-(r.ch[b]||9e15)),bs=(r.bm-r.t0)/1000,mx=Math.max(bs,1)+1;let i=0;
-  const at=id=>.4+(i++)*.35;
-  const S=ids().slice().sort(better),inR=new Set(L),hi=sc(S[0]),lo=sc(S[S.length-1]);let rk=0,prev=null;
-  const rows=S.map((id,k)=>{const c=sc(id);if(c!==prev){rk=k+1;prev=c}const t=r.ch[id],sx=t?(t-r.t0)/1000:null,d=r.d[id]||0,a=.4+k*.3,first=c===hi&&hi!==lo,lastp=c===lo&&hi!==lo;
-    const sub=!inR.has(id)?'관전':t?`${sx.toFixed(1)}초 탈출`:'폭발';
-    return `<div class="br ${inR.has(id)&&!t?'dead':''} ${id===r.last&&t?'lastx':''} ${id===pid?'me':''} ${first?'first':''} ${lastp?'lastp':''}" style="--a:${a.toFixed(2)}s"><span class="n">${rk}</span>${av(id)}<span class="nm">${esc(nm(id))}<small>${sub}${id===r.last&&t?` · <em>막차 +${BOMB_BONUS}</em>`:''}</small></span><b class="${d>0?'p':inR.has(id)?'m':''}">${inR.has(id)?(d>0?'+'+d:'0'):''}</b><span class="c">${c}</span></div>`}).join('');
-  const T=.4+S.length*.3+.6;
-  let px=-99,lane=0;const marks=L.filter(id=>r.ch[id]).map(id=>{const x=(r.ch[id]-r.t0)/1000/mx*100;lane=x-px<9?(lane+1)%3:0;px=x;return `<span class="bm" style="left:${x.toFixed(1)}%;top:${10-lane*24}px;--h:${8+lane*24}px">${av(id)}</span>`}).join('');
-  return{html:`<div class="btl"><div class="btr"><i style="width:${(bs/mx*100).toFixed(1)}%"></i></div>${marks}<span class="bbm" style="left:${(bs/mx*100).toFixed(1)}%">💥<small>${bs.toFixed(1)}초</small></span></div><div class="brs">${rows}</div>`,end:T}}
-
+  const L=pl(),bs=(r.bm-r.t0)/1000,k=bs>7?7/bs:1,T=x=>+(x*k+.9).toFixed(2),boomAt=T(bs),N=L.length;
+  const esc_=L.filter(id=>r.ch[id]).sort((a,b)=>r.ch[a]-r.ch[b]),dead=L.filter(id=>!r.ch[id]);
+  const ring=L.map((id,i)=>{const a=-Math.PI/2+i/N*2*Math.PI,R0=N>8?41:38,x=50+R0*Math.cos(a),y=50+R0*Math.sin(a),t=r.ch[id];
+    return `<span class="rf ${t?'go':'die'}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--o:${t?T((t-r.t0)/1000):boomAt}s">${av(id)}</span>`}).join('');
+  const outs=esc_.map(id=>{const t=(r.ch[id]-r.t0)/1000,last=id===r.last;return `<div class="bo ${last?'lastx':''} ${id===pid?'me':''}" style="--o:${T(t)}s">${av(id)}<b>${esc(nm(id))}</b><i>${t.toFixed(1)}초</i><em>+${r.d[id]}</em>${last?`<u>막차 +${BOMB_BONUS}</u>`:''}</div>`}).join('');
+  const deads=dead.map(id=>`<div class="bo dead ${id===pid?'me':''}" style="--o:${(boomAt+.5).toFixed(2)}s">${av(id)}<b>${esc(nm(id))}</b><i>폭발</i><em>0</em></div>`).join('');
+  const html=`<div class="bmr"><div class="bmv" style="--b:${boomAt}s"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" class="vr1"/><circle cx="100" cy="100" r="60" class="vr2"/>${Array.from({length:12},(_,i)=>`<line x1="100" y1="8" x2="100" y2="18" transform="rotate(${i*30} 100 100)" class="vt"/>`).join('')}</svg>${ring}<div class="bmc"><b id="rc">0</b><small id="rcs">칩</small></div><div class="bmflash"></div></div>
+    <p class="sec bsec" style="--o:.6s">ESCAPED</p><div class="bos">${outs||'<p class="empty" style="--o:.6s">아무도 탈출하지 못했다</p>'}</div>
+    ${dead.length?`<p class="sec bsec red" style="--o:${(boomAt+.3).toFixed(2)}s">BOOM · ${dead.length}</p><div class="bos">${deads}</div>`:''}</div>`;
+  const after=()=>{const st=performance.now(),seen=new Set();clearInterval(window.__bmT);let boomed=false;
+    window.__bmT=setInterval(()=>{const e=(performance.now()-st)/1000,c=$('#rc');if(!c){clearInterval(window.__bmT);return}
+      if(e>=boomAt){if(!boomed){boomed=true;c.textContent='BOOM';c.classList.add('boom');const sm=$('#rcs');if(sm)sm.textContent=bs.toFixed(1)+'초에 폭발';sBoom();navigator.vibrate&&navigator.vibrate([100,50,200])}return}
+      c.textContent=Math.max(0,Math.floor((e-.9)/k));esc_.forEach(id=>{const t=T((r.ch[id]-r.t0)/1000);if(e>=t&&!seen.has(id)){seen.add(id);sEsc()}})},50)};
+  return{html,end:boomAt+1.4,after}}
 /* ---------- views ---------- */
 const topbar=()=>`<div class="topbar"><img alt="피의 지니어스 플랜" src="${LOGO}"></div>`;
 const hero=(sub,home_)=>{const g=home_?{en:'',t:'COFFEE MATCH'}:GM();return `${topbar()}<div class="hero">${g.en?`<p class="kick">${g.en}</p>`:''}<h1 class="ttl gold ${home_?'en':''}">${g.t}</h1>${sub?`<p class="sub">${sub}</p>`:''}</div>`};
@@ -707,9 +736,9 @@ function reveal(){
   const res=R.results&&R.results[R.round];if(!res)return;const last=R.round>=GR()-1&&!isEx(),g=GK();
   if(rankSeen[rkKey()])return rankPage(res,last);
   const mp=g==='uniq'?uniqMap(res):g==='bomb'?bombMap(res):opMap(res);
-  app.innerHTML=`${topbar()}${header()}${g==='op'?'':`<h2 class="h2 gold" style="text-align:center">${g==='uniq'?'카드 공개':'금고 폭발'}</h2>`}${mp.html}
+  app.innerHTML=`${topbar()}${header()}${g==='uniq'?`<h2 class="h2 gold" style="text-align:center">카드 공개</h2>`:''}${mp.html}
   <div class="fbar"><div class="fin2"><button class="cta" id="seeRk" disabled>순위 보기</button></div></div>`;
-  $('#seeRk').onclick=()=>{rankSeen[rkKey()]=1;render()};
+  $('#seeRk').onclick=()=>{rankSeen[rkKey()]=1;render()};if(mp.after)mp.after();
   const en=()=>{const b=$('#seeRk');if(b)b.disabled=false};clearTimeout(window.__rkT);window.__rkT=setTimeout(en,(mp.end+.3)*1000);
 }
 function rankPage(res,last){const lb=last||isEx()?'최종 결과 보기':'다음 라운드';
