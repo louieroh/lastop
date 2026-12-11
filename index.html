@@ -163,6 +163,16 @@ input::placeholder{color:var(--mu2)}
 .cof p{color:var(--mu);margin-top:4px;font-size:15px}
 .roul{font-family:var(--serif);font-weight:700;font-size:40px;text-align:center;padding:26px 0;min-height:100px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);transform:translateX(-50%);background:#000;border:1px solid var(--ln2);padding:11px 18px;font-size:14px;z-index:20;max-width:90vw;white-space:nowrap}
+.fbar{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:26px 20px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(180deg,#08050400 0,#080504 20px);border-top:0}
+.fin2{max-width:440px;margin:0 auto}
+.fbar .cta{margin-top:8px;min-height:56px}
+.fbar .cta.done{background:#120c08;color:var(--ac2);border:1px solid var(--ac);box-shadow:0 10px 30px #000a}
+.rdr{display:flex;align-items:center;gap:10px}
+.rdc{font-size:12px;color:var(--mu2);letter-spacing:.08em;white-space:nowrap}.rdc b{font-family:var(--num);color:var(--ac2);font-size:16px}
+.rda{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.rda i{display:block;opacity:.35;transition:opacity .2s}.rda i.on{opacity:1}
+.rda .av{width:24px;height:24px}.rda i.on .av{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+body:has(.fbar) #app{padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
 .spacer{flex:1;min-height:10px}
 .qr{display:flex;justify-content:center;margin:4px 0 10px}
 .qr img,.qr canvas{background:#f6f0e4;padding:8px;width:150px;height:150px}
@@ -263,9 +273,8 @@ const need=()=>ids().filter(id=>online()[id]);
 const rdy=()=>R&&R.ready&&R.ready[stage()]||{};
 const allReady=()=>{const n=need();return n.length>=(R.phase==='lobby'?2:1)&&n.every(id=>rdy()[id])};
 function rdyBox(label){const st=stage(),me=!!rdy()[pid],n=need(),k=n.filter(id=>rdy()[id]).length;
-  return `<button class="cta ${me?'done':''}" id="rd" ${R.phase==='lobby'&&n.length<2?'disabled':''}>${me?'대기 중… (취소)':label}</button>
-  <p class="subst"><b>${k}</b> / ${n.length} 준비${R.phase==='lobby'&&n.length<2?' · 2명 이상 필요':' · 모두 누르면 넘어갑니다'}</p>
-  <div class="pl" style="margin-top:10px">${n.map(id=>`<div class="pp ${rdy()[id]?'on':'off'}">${av(id)}<span>${esc(nm(id))}</span></div>`).join('')}</div>`}
+  return `<div class="fin2"><div class="rdr"><span class="rdc"><b>${k}</b>/${n.length}</span><span class="rda">${n.map(id=>`<i class="${rdy()[id]?'on':''}">${av(id)}</i>`).join('')}</span></div>
+  <button class="cta ${me?'done':''}" id="rd" ${R.phase==='lobby'&&n.length<2?'disabled':''}>${me?'대기 중 · 누르면 취소':R.phase==='lobby'&&n.length<2?'2명 이상 필요':label}</button></div>`}
 function bindRdy(){const b=$('#rd');if(b)b.onclick=()=>{const st=stage();if(!st)return;api.set(`rooms/${code}/ready/${st}/${pid}`,rdy()[pid]?null:true);navigator.vibrate&&navigator.vibrate(15)}}
 function updRdy(label){const e=$('#rdy');if(e){e.innerHTML=rdyBox(e.dataset.l);bindRdy()}}
 let advKey='';
@@ -333,7 +342,7 @@ function lobby(){
   app.innerHTML=`${hero(esc(roomName(R)))}
   <p class="sec">PLAYERS · ${L.length} / ${MAXP}</p><div class="box"><div class="pl">${L.map(id=>`<div class="pp ${id===pid?'me':''}">${av(id)}<span>${esc(nm(id))}</span></div>`).join('')}</div></div>
   <div class="share">${navigator.share?'<button id="sh">초대 링크 공유</button>':''}<button id="cp">링크 복사</button><button id="ch">다른 사람으로</button></div>
-  <div id="rdy" data-l="준비 완료">${rdyBox('준비 완료')}</div>
+  <div id="rdy" class="fbar" data-l="준비 완료">${rdyBox('준비 완료')}</div>
   <button class="lnk" id="bk">← 방 목록</button>${rules()}`;
   $('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link(code));toast('링크를 복사했습니다')};
   if($('#sh'))$('#sh').onclick=()=>navigator.share({title:'최후의 작전',url:link(code)}).catch(()=>{});
@@ -400,7 +409,7 @@ function reveal(){
   const res=R.results&&R.results[R.round];if(!res)return;const last=R.round>=ROUNDS-1,mp=opMap(res),T=mp.end+.4;
   app.innerHTML=`${topbar()}${header()}<h2 class="h2 gold" style="text-align:center">작전 공개</h2>${mp.html}
   <div class="later" style="--t:${T}s"><p class="sec">STANDINGS</p>${rankList(res.d)}
-  <div id="rdy" data-l="${last?'최종 결과 보기':'다음'}">${rdyBox(last?'최종 결과 보기':'다음')}</div></div>
+  </div><div id="rdy" class="fbar" data-l="${last?'최종 결과 보기':'다음'}">${rdyBox(last?'최종 결과 보기':'다음')}</div>
   <button class="lnk" id="skip">연출 건너뛰기</button>`;bindRdy();
   if($('#skip'))$('#skip').onclick=()=>{app.querySelectorAll('*').forEach(e=>{e.style.animationDelay='0s';e.style.animationDuration='0.01s'});$('#skip').remove()};
 }
@@ -413,7 +422,7 @@ function end(){
     app.innerHTML=`${topbar()}<p class="kick" style="margin-top:6px">GAME OVER</p><h1 class="ttl gold" style="font-size:36px">최종 결과</h1>
     <div class="cof"><p class="kick">TODAY'S COFFEE</p>${av(L)}<h2>${esc(nm(L))}</h2><p>${L===pid?'잘 마시겠습니다 ☕':'님이 커피를 삽니다 ☕'}</p></div>
     <p class="sec">FINAL STANDINGS</p>${rankList(null,L)}
-    <div id="rdy" data-l="한 판 더">${rdyBox('한 판 더')}</div><button class="lnk" id="bk">← 방 목록</button>`;
+    <div id="rdy" class="fbar" data-l="한 판 더">${rdyBox('한 판 더')}</div><button class="lnk" id="bk">← 방 목록</button>`;
     bindRdy();$('#bk').onclick=leave};
   if(tied.length>1&&R.spin&&now()-R.spin<3600){
     app.innerHTML=`${hero('운명의 룰렛')}<div class="roul gold" id="rl"></div>`;let i=0;clearInterval(roulT);
