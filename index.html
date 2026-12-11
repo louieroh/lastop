@@ -180,6 +180,23 @@ body:has(.fbar) #app{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 
 /* game chooser */
 .gms{display:grid;gap:10px}
+.exi{position:fixed;inset:0;z-index:40;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;overflow:hidden;animation:capf .35s ease both}
+.exi.out{animation:exo .7s ease forwards}@keyframes exo{to{opacity:0}}
+.exi-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#3a0d0a 0%,#120604 55%,#000 100%);animation:exbg 1.04s ease-in-out .2s 3}
+@keyframes exbg{0%,100%{filter:brightness(1)}12%{filter:brightness(1.8)}}
+.exi-line{position:absolute;left:0;right:0;top:50%;height:1px;background:linear-gradient(90deg,transparent,#ff7a6a,transparent);animation:exl 1.2s ease .2s both}
+@keyframes exl{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.exi>*:not(.exi-bg):not(.exi-line){position:relative}
+.exi-k{font-size:12px;letter-spacing:.5em;color:var(--red);font-weight:700;animation:capf .5s ease .3s both}
+.exi-t{font-family:"Bodoni Moda","Noto Serif",serif;font-weight:700;font-size:clamp(40px,13vw,64px);line-height:1.05;margin:8px 0 22px;color:#fff1e6;text-shadow:0 0 24px #ff5a3d,0 0 60px #b3261e;animation:ext .7s cubic-bezier(.2,1.5,.4,1) .55s both;white-space:nowrap}
+@keyframes ext{0%{opacity:0;transform:scale(2.2);letter-spacing:.3em}100%{opacity:1;transform:scale(1)}}
+.exi-f{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 18px;max-width:340px}
+.exi-f span{display:grid;justify-items:center;gap:6px;animation:exf .5s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(1.3s + var(--i)*.18s)}
+.exi-f .av{width:64px;height:64px;border:2px solid #ff7a6a;box-shadow:0 0 0 5px #ff7a6a22,0 0 30px #ff5a3d66}
+.exi-f .av img{filter:grayscale(1) contrast(1.1) brightness(.95)}
+.exi-f b{font-family:var(--serif);font-size:16px;color:var(--ink)}
+@keyframes exf{from{opacity:0;transform:translateY(24px) scale(.7)}}
+.exi-s{margin-top:22px;color:var(--mu);font-size:14px;animation:capf .6s ease 2.2s both}.exi-s b{color:var(--red)}
 .cb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:-4px 0 16px}
 .cbi{display:flex;align-items:center;gap:7px;padding:5px 7px;border:1px solid var(--ln);background:#0d0906;opacity:.6}
 .cbi.on{opacity:1;border-color:#5e4f33}.cbi.me{border-color:var(--ac);opacity:1}
@@ -391,11 +408,11 @@ function resolve(){
   up['results/'+R.round]={ch:chs,d,hit,m,ns};up.phase='reveal';up.deadline=0;
   api.update('rooms/'+code,up);
 }
-const startRound=r=>{if(GK()==='bomb'){const t0=now()+3500,bm=t0+Math.round((BOMB_MIN+Math.random()*(BOMB_MAX-BOMB_MIN))*1000);return api.update('rooms/'+code,{phase:'play',round:r,t0,bx:enc(bm),deadline:0,ready:null})}
-  return api.update('rooms/'+code,{phase:'play',round:r,deadline:now()+(GK()==='uniq'?UQ_TURN:TURN)*1000,ready:null})};
+const EXPAD=4600;const startRound=(r,x)=>{const pad=x?EXPAD:0;if(GK()==='bomb'){const t0=now()+3500+pad,bm=t0+Math.round((BOMB_MIN+Math.random()*(BOMB_MAX-BOMB_MIN))*1000);return api.update('rooms/'+code,{phase:'play',round:r,t0,bx:enc(bm),deadline:0,ready:null})}
+  return api.update('rooms/'+code,{phase:'play',round:r,deadline:now()+pad+(GK()==='uniq'?UQ_TURN:TURN)*1000,ready:null})};
 const enc=n=>btoa(String(n*7+3131)).split('').reverse().join(''),dec=x=>{try{return(+atob(String(x).split('').reverse().join(''))-3131)/7}catch(e){return 0}};
 function finish(){const s=(R.ex?ids().filter(id=>R.ex.includes(id)):ids()).slice().sort(better).reverse(),w=sc(s[0]),tied=s.filter(x=>sc(x)===w),xn=R.round-GR()+1;
-  if(tied.length>1&&xn<EXMAX&&!(GK()==='uniq'&&tied.some(id=>!leftCards(id).length))){api.update('rooms/'+code,{ex:tied,ready:null}).then(()=>startRound(R.round+1));return}
+  if(tied.length>1&&xn<EXMAX&&!(GK()==='uniq'&&tied.some(id=>!leftCards(id).length))){api.update('rooms/'+code,{ex:tied,ready:null}).then(()=>startRound(R.round+1,true));return}
   api.update('rooms/'+code,{ready:null,phase:'end',ex:null,loser:tied.length===1?tied[0]:null,tied})}
 function spin(){const t=R.tied||[];api.update('rooms/'+code,{spin:now(),loser:t[Math.floor(Math.random()*t.length)]})}
 function restart(game){const up={game:game||GK(),votes:null,phase:'lobby',round:0,ex:null,moves:null,results:null,loser:null,tied:null,spin:null,deadline:0,ready:null,g:(R.g||0)+1},on=online();
@@ -452,6 +469,15 @@ setInterval(()=>{if(!R||R.phase!=='play'||GK()!=='bomb')return;bombTick();
   if(!isHost())return;const bm=dec(R.bx),mv=moves(),all=pl().length&&pl().every(id=>mv[id]&&mv[id].t);
   if(now()>bm+1800||(all&&now()>Math.max(...pl().map(id=>mv[id].t))+1500))resolveBomb()},100);
 /* ---- bomb tension fx ---- */
+const exSeen={};
+function exIntro(){const k=code+':'+(R.g||0)+':'+R.round;if(exSeen[k])return;exSeen[k]=1;const L=pl(),n=R.round-GR()+1;
+  const o=document.createElement('div');o.className='exi';
+  o.innerHTML=`<div class="exi-bg"></div><div class="exi-line"></div><p class="exi-k">SUDDEN DEATH</p><h2 class="exi-t">EXTRA ROUND${n>1?' '+n:''}</h2>
+  <div class="exi-f">${L.map((id,i)=>`<span style="--i:${i};--n:${L.length}">${av(id)}<b>${esc(nm(id))}</b></span>`).join('')}</div>
+  <p class="exi-s">동점자 결정전 · 이 중 <b>한 명</b>이 커피를 산다</p>`;
+  document.body.appendChild(o);navigator.vibrate&&navigator.vibrate([60,120,60,120,200]);
+  [0,520,1040].forEach((t,i)=>setTimeout(()=>{tone(55,.35,.6);tone(110,.2,.25,'triangle')},t+200));setTimeout(()=>{tone(220,.6,.12,'sawtooth');tone(330,.6,.08,'sawtooth')},1800);
+  setTimeout(()=>o.classList.add('out'),EXPAD-700);setTimeout(()=>o.remove(),EXPAD)}
 let AC=null;const acx=()=>{try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC};
 addEventListener('pointerdown',acx,{passive:true});
 function tone(f,d,v,type){const a=acx();if(!a||a.state!=='running')return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
@@ -716,7 +742,7 @@ function render(){
   if(!P()[pid]){if(R.phase==='lobby'&&ids().length>=MAXP){app.innerHTML=hero('정원 12명이 다 찼습니다')+`<button class="cta" id="bk">방 목록으로</button>`;$('#bk').onclick=leave;return}
     if(R.phase==='lobby')return joinView();app.innerHTML=hero('이미 작전이 진행 중입니다')+`<p class="wait">이번 판이 끝나면 들어올 수 있습니다</p><button class="lnk" id="bk">← 방 목록</button>`;$('#bk').onclick=leave;return}
   if(R.phase==='lobby'){pick=null;return lobby()}
-  if(R.phase==='play'){if(isEx()&&!R.ex.includes(pid))return spectate();return GK()==='uniq'?playUniq():GK()==='bomb'?playBomb():play()}
+  if(R.phase==='play'){if(isEx()&&R.round>=GR()&&now()<(R.t0?R.t0-3500:R.deadline-((GK()==='uniq'?UQ_TURN:TURN)*1000))+300)exIntro();if(isEx()&&!R.ex.includes(pid))return spectate();return GK()==='uniq'?playUniq():GK()==='bomb'?playBomb():play()}
   if(R.phase==='reveal')return reveal();
   if(R.phase==='end')return end();
   if(R.phase==='pick')return pickView();
