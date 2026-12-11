@@ -183,7 +183,7 @@ body:has(.fbar) #app{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .bm2.live .vlt{animation:hb var(--hb,1s) ease-in-out infinite}
 .bm2.live .vlt::before{content:"";position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(circle,transparent 55%,rgba(255,70,50,calc(var(--dread,0)*.9)) 72%,transparent 80%);animation:hbg var(--hb,1s) ease-in-out infinite}
 .bm2.live .vr1{stroke:color-mix(in srgb,#d9b56a calc(100% - var(--dread,0)*100%),#ff5a4a)}
-.vc b.cd{color:var(--mu)}
+.vc b.cd{color:var(--mu)}.vc b.all{font-family:var(--serif);font-size:28px;color:var(--ac2)}
 .vc b.pop.on{animation:npop .35s cubic-bezier(.2,1.6,.4,1)}
 .bq2{display:grid;justify-items:center;gap:4px;margin-top:0;text-align:center}
 .bq2k{display:flex;align-items:center;gap:12px;padding:8px 18px;border:1px dashed #ff7a6a;background:#2a0f0c}
@@ -274,6 +274,7 @@ body:has(.fbar) #app{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .cbi>span:not(.av){display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex:1;min-width:0}
 .cbi i{font-style:normal;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cbi b{font-family:var(--num);font-size:16px;color:var(--ac2)}
+.exb.sm{padding:6px;margin-bottom:8px}.exb.sm b{font-size:16px}.exb.sm small{display:none}
 .exb{display:grid;justify-items:center;gap:2px;text-align:center;padding:12px;border:1px solid #8a3a33;background:linear-gradient(180deg,#2a0f0c,#0d0906);margin:0 0 16px}.exb small{font-size:11px;letter-spacing:.3em;color:var(--red);font-weight:700}.exb b{font-family:var(--serif);font-size:22px;color:var(--ink)}.exb span{font-size:13px;color:var(--mu)}
 .gm{display:grid;grid-template-columns:76px 1fr;gap:16px;align-items:center;text-align:left;padding:18px 16px;border:1px solid var(--ln);background:#0d0906;width:100%}
 .gi{width:76px;height:76px;display:grid;place-items:center;border:1px solid var(--ln);background:radial-gradient(circle at 50% 40%,#2a1f12,#0a0705)}
@@ -579,7 +580,7 @@ function bombTick(){const c=$('#bc');if(!c)return;const t0=R.t0,bm=dec(R.bx),t=n
   const hs=Math.floor(e*2);if(e>=12&&hs!==fx.half&&hs%2===1){fx.half=hs;sTick(true)}
   if(b&&!mine&&b.disabled)b.disabled=false}
 const bPos={};
-function bombLayout(){const box=$('.bm2');if(!box)return;const L=pl(),N=L.length,W=box.clientWidth,Hh=box.clientHeight,fs=N>8?38:46,top_=fs/2+16,bot_=Hh-fs/2-38,cx=W/2,cy=(top_+bot_)/2,ry=(bot_-top_)/2,rx=W/2-fs*.6,vr=Math.max(96,Math.min(W*.36,ry-fs*.05)),ri=vr-fs*.62;
+function bombLayout(){const box=$('.bm2');if(!box)return;const L=pl(),N=L.length,W=box.clientWidth,Hh=box.clientHeight,fs=N>8?38:46,top_=fs/2+16,bot_=Hh-fs/2-38,cx=W/2,cy=(top_+bot_)/2,ry=(bot_-top_)/2,rx=W/2-fs*.6,vr=Math.max(90,Math.min(W*.36,ry-fs*.78)),ri=vr-fs*.62;
   const vl=box.querySelector('.vlt');vl.style.cssText=`left:${cx-vr}px;top:${cy-vr}px;width:${vr*2}px;height:${vr*2}px`;
   box.querySelectorAll('.rf2').forEach(el=>{const i=+el.dataset.i,a=-Math.PI/2+i/N*2*Math.PI;const p={ix:cx+ri*Math.cos(a)-fs/2,iy:cy+ri*Math.sin(a)-fs/2,ox:cx+rx*Math.cos(a)-fs/2,oy:cy+ry*Math.sin(a)-fs/2};bPos[el.dataset.id]=p;
     const out=el.classList.contains('out');el.style.transform=`translate(${out?p.ox:p.ix}px,${out?p.oy:p.iy}px)`;el.style.opacity=1})}
@@ -591,7 +592,7 @@ function bombSync(anim){const box=$('.bm2');if(!box)return;const mv=moves(),t0=R
   const b=$('#esc'),mine=mv[pid];if(b&&mine){b.disabled=true;b.classList.add('done');b.textContent=`탈출 성공 · ${Math.floor((mine.t-t0)/1000)}칩`}}
 function playBomb(){const k=fxKey(),L=pl(),N=L.length;
   if($(`.bm2[data-k="${k}"]`)){bombSync(true);return}
-  const mine=moves()[pid],t0=R.t0,H=Math.max(360,Math.round(innerHeight-(isEx()?345:272)));
+  const mine=moves()[pid],t0=R.t0,H=Math.max(380,Math.round(innerHeight-(isEx()?320:262)));
   app.innerHTML=`<div class="dread"></div>${topbar()}${header()}${exBanner()}
   <div class="bm2 ${N>8?'dense':''}" data-k="${k}" style="height:${H}px"><div class="vlt"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" class="vr1"/><circle cx="100" cy="100" r="64" class="vr2"/>${Array.from({length:12},(_,i)=>`<line x1="100" y1="8" x2="100" y2="18" transform="rotate(${i*30} 100 100)" class="vt"/>`).join('')}</svg><div class="vc"><b id="bc" class="cd">3</b><small id="bcs">곧 열립니다</small></div><div class="vfl"></div></div>
   ${L.map((id,i)=>`<div class="rf2 ${id===pid?'me':''}" data-i="${i}" data-id="${esc(id)}">${av(id)}<div class="lb"><b>${esc(nm(id))}</b><em></em></div><u>막차 +${BOMB_BONUS}</u></div>`).join('')}</div>
@@ -738,7 +739,7 @@ setInterval(()=>{if(!R||!isHost()||R.phase!=='play')return;const mv=moves(),t=no
     if(g==='uniq'){const L=leftCards(id);api.set(path,{n:L[Math.floor(Math.random()*L.length)]});return}
     const others=pl().filter(x=>x!==id),r=Math.random(),canDef=(P()[id].def||0)<DEFMAX;
     api.set(path,r<.4?{t:'acc'}:r<.6&&canDef?{t:'def'}:{t:'atk',v:others[Math.floor(Math.random()*others.length)]})})},300);
-function exBanner(){return isEx()?`<div class="exb"><small>동점자 결정전</small><b>EXTRA ROUND</b><span>${pl().map(id=>esc(nm(id))).join(' · ')} 중 한 명이 커피를 산다</span></div>`:''}
+function exBanner(){return isEx()?`<div class="exb ${GK()==='bomb'?'sm':''}"><small>동점자 결정전</small><b>EXTRA ROUND</b><span>${pl().map(id=>esc(nm(id))).join(' · ')} 중 한 명이 커피를 산다</span></div>`:''}
 function spectate(){if(GK()==='bomb')return playBomb();const mv=moves();
   app.innerHTML=`${topbar()}${header()}${exBanner()}<p class="sec">결정전 진행 중</p><div class="pl">${pl().map(id=>`<div class="pp ${mv[id]?'on':'off'}">${av(id)}<span>${esc(nm(id))}</span></div>`).join('')}</div><p class="wait">동점자들이 고르는 중입니다 · 잠시 후 공개됩니다</p>`}
 function pickView(){const hn=effHost(),me=isHost();
@@ -804,9 +805,11 @@ const rankSeen={};const rkKey=()=>code+':'+(R.g||0)+':'+GK()+':'+R.round;
 function reveal(){
   const res=R.results&&R.results[R.round];if(!res)return;const last=R.round>=GR()-1&&!isEx(),g=GK();
   if(rankSeen[rkKey()])return rankPage(res,last);
-  if(g==='bomb'){if(!$(`.bm2[data-k="${fxKey()}"]`))playBomb();else bombTick();const fb=$('.fbar');const html=`<div class="fin2"><button class="cta" id="seeRk" disabled>순위 보기</button></div>`;
+  if(g==='bomb'){if(!$(`.bm2[data-k="${fxKey()}"]`))playBomb();else bombSync(true);
+    const bm=dec(R.bx),early=now()<bm;if(early){const c=$('#bc'),u=$('#bcs'),q=$('#bq'),box=$('.bm2');if(c){c.textContent='전원 탈출';c.className='all'}if(u)u.textContent=`${((bm-R.t0)/1000).toFixed(1)}초에 터질 예정이었다`;if(q){q.textContent=((bm-R.t0)/1000).toFixed(1)+'초';q.classList.add('fixed')}
+      if(box){box.classList.remove('live');const L2=res.last;if(L2){const el=box.querySelector(`.rf2[data-id="${L2}"]`);if(el){el.classList.add('bonus');const em=el.querySelector('em');if(em)em.textContent='+'+res.d[L2]}}}}else bombTick();const fb=$('.fbar');const html=`<div class="fin2"><button class="cta" id="seeRk" disabled>순위 보기</button></div>`;
     if(fb)fb.innerHTML=html;else app.insertAdjacentHTML('beforeend',`<div class="fbar">${html}</div>`);
-    $('#seeRk').onclick=()=>{rankSeen[rkKey()]=1;render()};clearTimeout(window.__rkT);window.__rkT=setTimeout(()=>{const b=$('#seeRk');if(b)b.disabled=false},Math.max(300,dec(R.bx)+900-now()));document.documentElement.style.setProperty('--dread',0);return}
+    $('#seeRk').onclick=()=>{rankSeen[rkKey()]=1;render()};clearTimeout(window.__rkT);window.__rkT=setTimeout(()=>{const b=$('#seeRk');if(b)b.disabled=false},now()<dec(R.bx)?800:Math.max(300,dec(R.bx)+900-now()));document.documentElement.style.setProperty('--dread',0);return}
   const mp=g==='uniq'?uniqMap(res):g==='bomb'?bombMap(res):opMap(res);
   app.innerHTML=`${topbar()}${header()}${g==='uniq'?`<h2 class="h2 gold" style="text-align:center">카드 공개</h2>`:''}${mp.html}
   <div class="fbar"><div class="fin2"><button class="cta" id="seeRk" disabled>순위 보기</button></div></div>`;
