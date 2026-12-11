@@ -682,11 +682,9 @@ function reveal(){
   if(rankSeen[rkKey()])return rankPage(res,last);
   const mp=g==='uniq'?uniqMap(res):g==='bomb'?bombMap(res):opMap(res);
   app.innerHTML=`${topbar()}${header()}${g==='op'?'':`<h2 class="h2 gold" style="text-align:center">${g==='uniq'?'카드 공개':'금고 폭발'}</h2>`}${mp.html}
-  <div class="fbar"><div class="fin2"><button class="cta" id="seeRk" disabled>순위 보기</button></div></div>
-  <button class="lnk" id="skip">연출 건너뛰기</button>`;
+  <div class="fbar"><div class="fin2"><button class="cta" id="seeRk" disabled>순위 보기</button></div></div>`;
   $('#seeRk').onclick=()=>{rankSeen[rkKey()]=1;render()};
   const en=()=>{const b=$('#seeRk');if(b)b.disabled=false};clearTimeout(window.__rkT);window.__rkT=setTimeout(en,(mp.end+.3)*1000);
-  if($('#skip'))$('#skip').onclick=()=>{en();app.querySelectorAll('*').forEach(e=>{e.style.animationDelay='0s';e.style.animationDuration='0.01s'});$('#skip').remove()};
 }
 function rankPage(res,last){const lb=last||isEx()?'최종 결과 보기':'다음 라운드';
   app.innerHTML=`${topbar()}${header()}<h2 class="h2 gold" style="text-align:center">현재 순위</h2><p class="desc" style="text-align:center">${isEx()?'동점자 결정전 결과':`${R.round+1}라운드까지의 합계`}</p>${rankList(res.d)}
