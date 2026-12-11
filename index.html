@@ -185,7 +185,7 @@ body:has(.fbar) #app{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .bm2.live .vr1{stroke:color-mix(in srgb,#d9b56a calc(100% - var(--dread,0)*100%),#ff5a4a)}
 .vc b.cd{color:var(--mu)}
 .vc b.pop.on{animation:npop .35s cubic-bezier(.2,1.6,.4,1)}
-.bq2{display:grid;justify-items:center;gap:6px;margin-top:4px;text-align:center}
+.bq2{display:grid;justify-items:center;gap:4px;margin-top:0;text-align:center}
 .bq2k{display:flex;align-items:center;gap:12px;padding:8px 18px;border:1px dashed #ff7a6a;background:#2a0f0c}
 .bq2k i{font-style:normal;font-size:13px;color:#ffb3a8}.bq2k span{font-size:13px;letter-spacing:.24em;color:var(--red);font-weight:700}
 .bq2k b{font-family:var(--num);font-size:26px;color:#fff1e6;animation:bqb 1s steps(2) infinite}.bq2k b.fixed{animation:none;color:var(--red)}
@@ -483,12 +483,13 @@ const EXPAD=4600;const startRound=(r,x)=>{const pad=x?EXPAD:0;if(GK()==='bomb'){
   return api.update('rooms/'+code,{phase:'play',round:r,deadline:now()+pad+(GK()==='uniq'?UQ_TURN:TURN)*1000,ready:null})};
 const enc=n=>btoa(String(n*7+3131)).split('').reverse().join(''),dec=x=>{try{return(+atob(String(x).split('').reverse().join(''))-3131)/7}catch(e){return 0}};
 function finish(){const s=(R.ex?ids().filter(id=>R.ex.includes(id)):ids()).slice().sort(better).reverse(),w=sc(s[0]),tied=s.filter(x=>sc(x)===w),xn=R.round-GR()+1;
-  if(tied.length>1&&xn<EXMAX&&!(GK()==='uniq'&&tied.some(id=>!leftCards(id).length))){api.update('rooms/'+code,{ex:tied,ready:null}).then(()=>startRound(R.round+1,true));return}
-  api.update('rooms/'+code,{ready:null,phase:'end',ex:null,loser:tied.length===1?tied[0]:null,tied})}
+  if(tied.length>1&&xn<EXMAX&&!(GK()==='uniq'&&tied.some(id=>!leftCards(id).length))){const up={ex:tied,ready:null};if(!R.exBase){const b={};tied.forEach(id=>b[id]=sc(id));up.exBase=b}api.update('rooms/'+code,up).then(()=>startRound(R.round+1,true));return}
+  const up={ready:null,phase:'end',ex:null,exBase:null,loser:tied.length===1?tied[0]:null,tied};if(R.exBase)for(const id in R.exBase)if(P()[id])up['players/'+id+'/chips']=R.exBase[id];
+  api.update('rooms/'+code,up)}
 function spin(){const t=R.tied||[];api.update('rooms/'+code,{spin:now(),loser:t[Math.floor(Math.random()*t.length)]})}
-function restart(game){const up={game:game||GK(),votes:null,phase:'lobby',round:0,ex:null,moves:null,results:null,loser:null,tied:null,spin:null,deadline:0,ready:null,g:(R.g||0)+1},on=online();
+function restart(game){const up={game:game||GK(),votes:null,phase:'lobby',round:0,ex:null,exBase:null,moves:null,results:null,loser:null,tied:null,spin:null,deadline:0,ready:null,g:(R.g||0)+1},on=online();
   const ip=initP(game);ids().forEach(id=>{if(!on[id]&&!isBot(id)){up['players/'+id]=null;up['picks/'+P()[id].pk]=null}else{for(const k in ip)up['players/'+id+'/'+k]=ip[k]}});api.update('rooms/'+code,up)}
-function startGame(){const up={moves:null,results:null,ready:null,ex:null},on=online();ids().forEach(id=>{if(!on[id]&&!isBot(id)){up['players/'+id]=null;up['picks/'+P()[id].pk]=null}});api.update('rooms/'+code,up).then(()=>startRound(0))}
+function startGame(){const up={moves:null,results:null,ready:null,ex:null,exBase:null},on=online();ids().forEach(id=>{if(!on[id]&&!isBot(id)){up['players/'+id]=null;up['picks/'+P()[id].pk]=null}});api.update('rooms/'+code,up).then(()=>startRound(0))}
 async function leave(){
   if(R&&code){const others=Object.keys(online()).filter(k=>k!==pid),up={['online/'+pid]:null};
     if(!others.length){await api.set('rooms/'+code,null)}
@@ -578,7 +579,7 @@ function bombTick(){const c=$('#bc');if(!c)return;const t0=R.t0,bm=dec(R.bx),t=n
   const hs=Math.floor(e*2);if(e>=12&&hs!==fx.half&&hs%2===1){fx.half=hs;sTick(true)}
   if(b&&!mine&&b.disabled)b.disabled=false}
 const bPos={};
-function bombLayout(){const box=$('.bm2');if(!box)return;const L=pl(),N=L.length,W=box.clientWidth,Hh=box.clientHeight,fs=N>8?38:46,top_=fs/2+20,bot_=Hh-fs/2-40,cx=W/2,cy=(top_+bot_)/2,ry=(bot_-top_)/2,rx=W/2-fs*.8,vr=Math.max(84,Math.min(W*.31,ry-fs*.3)),ri=vr-fs*.62;
+function bombLayout(){const box=$('.bm2');if(!box)return;const L=pl(),N=L.length,W=box.clientWidth,Hh=box.clientHeight,fs=N>8?38:46,top_=fs/2+16,bot_=Hh-fs/2-38,cx=W/2,cy=(top_+bot_)/2,ry=(bot_-top_)/2,rx=W/2-fs*.6,vr=Math.max(96,Math.min(W*.36,ry-fs*.05)),ri=vr-fs*.62;
   const vl=box.querySelector('.vlt');vl.style.cssText=`left:${cx-vr}px;top:${cy-vr}px;width:${vr*2}px;height:${vr*2}px`;
   box.querySelectorAll('.rf2').forEach(el=>{const i=+el.dataset.i,a=-Math.PI/2+i/N*2*Math.PI;const p={ix:cx+ri*Math.cos(a)-fs/2,iy:cy+ri*Math.sin(a)-fs/2,ox:cx+rx*Math.cos(a)-fs/2,oy:cy+ry*Math.sin(a)-fs/2};bPos[el.dataset.id]=p;
     const out=el.classList.contains('out');el.style.transform=`translate(${out?p.ox:p.ix}px,${out?p.oy:p.iy}px)`;el.style.opacity=1})}
@@ -590,7 +591,7 @@ function bombSync(anim){const box=$('.bm2');if(!box)return;const mv=moves(),t0=R
   const b=$('#esc'),mine=mv[pid];if(b&&mine){b.disabled=true;b.classList.add('done');b.textContent=`탈출 성공 · ${Math.floor((mine.t-t0)/1000)}칩`}}
 function playBomb(){const k=fxKey(),L=pl(),N=L.length;
   if($(`.bm2[data-k="${k}"]`)){bombSync(true);return}
-  const mine=moves()[pid],t0=R.t0,H=Math.max(340,Math.round(innerHeight-(isEx()?370:300)));
+  const mine=moves()[pid],t0=R.t0,H=Math.max(360,Math.round(innerHeight-(isEx()?345:272)));
   app.innerHTML=`<div class="dread"></div>${topbar()}${header()}${exBanner()}
   <div class="bm2 ${N>8?'dense':''}" data-k="${k}" style="height:${H}px"><div class="vlt"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" class="vr1"/><circle cx="100" cy="100" r="64" class="vr2"/>${Array.from({length:12},(_,i)=>`<line x1="100" y1="8" x2="100" y2="18" transform="rotate(${i*30} 100 100)" class="vt"/>`).join('')}</svg><div class="vc"><b id="bc" class="cd">3</b><small id="bcs">곧 열립니다</small></div><div class="vfl"></div></div>
   ${L.map((id,i)=>`<div class="rf2 ${id===pid?'me':''}" data-i="${i}" data-id="${esc(id)}">${av(id)}<div class="lb"><b>${esc(nm(id))}</b><em></em></div><u>막차 +${BOMB_BONUS}</u></div>`).join('')}</div>
@@ -795,9 +796,9 @@ function opMap(r){const L=pl(),n=L.length,aw=Math.min(app.clientWidth||360,480)-
     (sq.acc?`<p class="acc" style="--a:${sq.acc.at}s;--d:${OPS.acc}s">축적 성공 · ${sq.acc.ids.length>2?`<b>${sq.acc.ids.length}명</b>`:sq.acc.ids.map(a=>`<b>${esc(nm(a))}</b>`).join('·')} ${sq.acc.ids.length>1?'각 ':''}+${ACC*m}</p>`:'')+
     `<p class="fin" style="--a:${sq.end}s">${(()=>{const ok=sq.groups.filter(G=>G.ok).length,bl=sq.groups.length-ok,ac=sq.acc?sq.acc.ids.length:0,pt=[];if(ok)pt.push(`공격 성공 <b>${ok}</b>`);if(bl)pt.push(`방어 성공 <b>${bl}</b>`);if(ac)pt.push(`축적 <b>${ac}명</b>`);return pt.length?pt.join(' · '):'아무도 공격하지 않았다'})()}</p>`;
   return{html:`<div class="opcap">${caps}</div><div class="opmap ${n>8?'dense':''}" style="aspect-ratio:${W}/${H};width:100%"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${arrows}${coins}</svg>${nodes}${fl}</div>`,end:sq.end}}
-function rankList(d,loser){
-  const s=ids().slice().sort(better),cs=s.map(sc),best=sc(s[0]),worst=sc(s[s.length-1]),same=best===worst;let rk=0,prev=null;
-  return `<div class="rk">${s.map((id,i)=>{const c=sc(id);if(c!==prev){rk=i+1;prev=c}const dv=d?d[id]||0:null,good=dv>0;
+function rankList(d,loser,only,vf){const V=vf||sc;
+  const s=(only||ids()).slice().sort((a,b)=>(V(b)-V(a))||((a===loser)-(b===loser))),best=V(s[0]),worst=V(s[s.length-1]),same=best===worst;let rk=0,prev=null;
+  return `<div class="rk">${s.map((id,i)=>{const c=V(id);if(c!==prev){rk=i+1;prev=c}const dv=d?d[id]||0:null,good=dv>0;
     return `<div class="rw ${id===pid?'me':''} ${(loser?id===loser:(c===worst&&!same))?'last':''} ${c===best&&!same?'first':''}"><span class="n">${rk}</span>${av(id)}<span class="nm">${esc(nm(id))}</span><span class="dl ${dv?(good?'p':'m'):''}">${dv?((dv>0?'+':'−')+Math.abs(dv)):''}</span><span class="c">${c}</span></div>`}).join('')}</div>`}
 const rankSeen={};const rkKey=()=>code+':'+(R.g||0)+':'+GK()+':'+R.round;
 function reveal(){
@@ -813,7 +814,7 @@ function reveal(){
   const en=()=>{const b=$('#seeRk');if(b)b.disabled=false};clearTimeout(window.__rkT);window.__rkT=setTimeout(en,(mp.end+.3)*1000);
 }
 function rankPage(res,last){const lb=last||isEx()?'최종 결과 보기':'다음 라운드';
-  app.innerHTML=`${topbar()}${header()}<h2 class="h2 gold" style="text-align:center">현재 순위</h2><p class="desc" style="text-align:center">${isEx()?'동점자 결정전 결과':`${R.round+1}라운드까지의 합계`}</p>${GK()==='bomb'&&res.bm?`<div class="bsum"><span>💥 <b>${((res.bm-res.t0)/1000).toFixed(1)}초</b>에 폭발</span>${res.last&&res.ch[res.last]?`<span>막차 보너스 · <b>${esc(nm(res.last))}</b> +${BOMB_BONUS}</span>`:'<span>탈출자 없음</span>'}</div>`:''}${rankList(res.d)}
+  app.innerHTML=`${topbar()}${header()}<h2 class="h2 gold" style="text-align:center">${isEx()?'결정전 순위':'현재 순위'}</h2><p class="desc" style="text-align:center">${isEx()?'엑스트라 라운드 참여자끼리의 결정전 점수':`${R.round+1}라운드까지의 합계`}</p>${GK()==='bomb'&&res.bm?`<div class="bsum"><span>💥 <b>${((res.bm-res.t0)/1000).toFixed(1)}초</b>에 폭발</span>${res.last&&res.ch[res.last]?`<span>막차 보너스 · <b>${esc(nm(res.last))}</b> +${BOMB_BONUS}</span>`:'<span>탈출자 없음</span>'}</div>`:''}${isEx()&&R.exBase?rankList(res.d,null,pl(),id=>sc(id)-(R.exBase[id]||0)):rankList(res.d)}
   <div id="rdy" class="fbar" data-l="${lb}">${rdyBox(lb)}</div>`;
   bindRdy();window.scrollTo(0,0)}
 function end(){
