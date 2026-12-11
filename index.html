@@ -28,6 +28,7 @@ input::placeholder{color:var(--mu2)}
 .hero{text-align:center;margin:8px 0 24px}
 .topbar{height:28px;margin:-6px 0 10px}.topbar img{height:26px;width:auto;display:block;filter:drop-shadow(0 2px 6px #000)}
 .kick{font-size:12px;letter-spacing:.42em;color:var(--ac);font-weight:700;text-align:center}
+.ttl.en{white-space:nowrap;font-family:"Bodoni Moda","Noto Serif",serif;font-size:clamp(30px,10.5vw,48px);letter-spacing:.04em;line-height:1.1;margin-top:18px}
 .ttl{font-family:var(--serif);font-weight:700;font-size:46px;line-height:1.22;letter-spacing:-.01em;text-align:center;margin-top:10px;padding-bottom:.1em}
 .sub{font-family:var(--serif);font-weight:500;color:var(--mu);text-align:center;letter-spacing:.12em;font-size:14px;margin-top:6px}
 /* blocks */
@@ -64,7 +65,7 @@ input::placeholder{color:var(--mu2)}
 .mebar{display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid var(--ac);background:linear-gradient(90deg,#2a1f0f,#0d0906)}
 .mebar .av{width:48px;height:48px}.mebar .av img{filter:none}
 .mebar>span:not(.av){flex:1;display:grid;line-height:1.3}.mebar small{font-size:11px;letter-spacing:.2em;color:var(--ac)}.mebar b{font-family:var(--serif);font-size:20px}
-.mebar button{font-size:13px;color:var(--mu);border:1px solid var(--ln2);padding:6px 14px;min-height:34px}
+.chg{display:block;margin:8px auto 0;font-size:12px;color:var(--mu2);text-decoration:underline;text-underline-offset:3px;min-height:28px}
 .faces em{position:absolute;top:6px;right:6px;font-style:normal;font-size:10px;color:var(--mu2);letter-spacing:.06em}
 .share{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .av{overflow:hidden;display:inline-grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2a2118,#120c08);border:1px solid var(--ln2);color:var(--ac2);font-family:var(--serif);font-weight:700;flex:none;position:relative}
@@ -122,6 +123,7 @@ input::placeholder{color:var(--mu2)}
 .opn .av{width:40px;height:40px;font-size:16px;animation:none}
 .opn.hit .av{animation:hitsh .5s ease var(--o) both}
 .opn.me .av{border-color:var(--ac)}
+.opmap.dense .opn{transform:translate(-50%,-17px);width:64px}.opmap.dense .opn .av{width:34px;height:34px}.opmap.dense .opn b{font-size:11px;line-height:14px}.opmap.dense .otg{font-size:9px;line-height:12px;padding:0 3px}.opmap.dense .opx{top:17px}.opmap.dense .opn i{top:4px;left:calc(50% + 18px);font-size:12px;padding:2px 4px}
 @keyframes hitsh{0%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}100%{transform:none;filter:brightness(.7) sepia(1) hue-rotate(-30deg)}}
 .opn b{background:#080504d9;padding:0 4px;font-size:12px;line-height:16px;white-space:nowrap;font-weight:700;max-width:72px;overflow:hidden;text-overflow:ellipsis}
 .opn i{position:absolute;left:calc(50% + 16px);top:-8px;font-style:normal;font-family:var(--num);font-weight:700;font-size:13px;line-height:1;padding:3px 5px;background:#0d0906;border:1px solid var(--ln2);animation:scin .6s ease var(--t) both;color:var(--mu2);z-index:3}
@@ -207,10 +209,10 @@ body:has(.fbar) #app{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .ub{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;align-items:end;margin-top:8px;padding-bottom:24px}
 .uc{display:grid;justify-items:center;align-content:end;gap:6px;min-height:150px;position:relative}
 .us{display:grid;justify-items:center}
-.uf{display:grid;justify-items:center;margin-top:-8px;animation:ufd .45s cubic-bezier(.2,1.4,.4,1) var(--a) both}
+.uf{display:grid;justify-items:center;margin-top:3px;animation:ufd .45s cubic-bezier(.2,1.4,.4,1) var(--a) both}
 .uf:first-child{margin-top:0}
-.uf .av{width:30px;height:30px}
-.uf i{font-style:normal;font-size:9px;line-height:12px;color:var(--mu);white-space:nowrap;max-width:42px;overflow:hidden;background:#080504cc;padding:0 2px;position:relative;z-index:1}
+.uf .av{width:28px;height:28px}
+.uf i{font-style:normal;font-size:9px;line-height:11px;margin-top:1px;color:var(--mu);white-space:nowrap;max-width:42px;overflow:hidden;background:#080504cc;padding:0 2px;position:relative;z-index:1}
 .uf.me .av{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
 @keyframes ufd{from{opacity:0;transform:translateY(-30px)}}
 .un{display:grid;place-items:center;width:100%;aspect-ratio:3/4;border:1px solid var(--ln2);background:#120c08;font-family:var(--num);font-size:22px;color:var(--mu2)}
@@ -331,6 +333,9 @@ if(MOCK){
 const store=MOCK?sessionStorage:localStorage;
 let pid=store.getItem('lastop-pid');if(!pid){pid=Math.random().toString(36).slice(2,10);store.setItem('lastop-pid',pid)}
 const myPick=()=>+store.getItem('lastop-pick')||0;
+const LOCK_FIX=5*60e3,LOCK_ALL=12*3600e3,lockFrom=()=>+store.getItem('lastop-lock')||0;
+const canFix=()=>{const f=lockFrom();return !f||Date.now()-f<LOCK_FIX||Date.now()-f>LOCK_ALL};
+function setPick(k){const f=lockFrom();if(!f||Date.now()-f>LOCK_ALL)store.setItem('lastop-lock',Date.now());store.setItem('lastop-pick',k)}
 
 /* ---------- state ---------- */
 let code=(qs.get('r')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4), R=null, pick=null, roulT=null, ROOMS=null;
@@ -501,7 +506,7 @@ function bombMap(r){
 
 /* ---------- views ---------- */
 const topbar=()=>`<div class="topbar"><img alt="피의 지니어스 플랜" src="${LOGO}"></div>`;
-const hero=(sub,home_)=>{const g=home_?{en:'COFFEE MATCH',t:'커피 내기'}:GM();return `${topbar()}<div class="hero"><p class="kick">${g.en}</p><h1 class="ttl gold">${g.t}</h1>${sub?`<p class="sub">${sub}</p>`:''}</div>`};
+const hero=(sub,home_)=>{const g=home_?{en:'',t:'COFFEE MATCH'}:GM();return `${topbar()}<div class="hero">${g.en?`<p class="kick">${g.en}</p>`:''}<h1 class="ttl gold ${home_?'en':''}">${g.t}</h1>${sub?`<p class="sub">${sub}</p>`:''}</div>`};
 const rulesOp=()=>`<p class="sec">RULES</p><div class="box rules">
   <div class="r"><span>축적</span><span><b>+${ACC}칩</b> · 공격당하면 +${ACC}는 없고 <b>${STEAL}칩</b>을 빼앗긴다</span></div>
   <div class="r"><span>방어</span><span>칩 변동 없음 · 나를 공격한 사람 <b>각자 −${DEF}</b> · 한 사람당 <b>최대 ${DEFMAX}번</b></span></div>
@@ -545,15 +550,16 @@ function takenGlobal(){const t=new Set();for(const r of Object.values(ROOMS||{})
 function picker(){const tk=takenGlobal();
   app.innerHTML=hero('꼴등이 커피를 산다',1)+`<p class="kick" style="margin:2px 0 14px">당신은 누구십니까?</p>
   <div class="faces" id="fc">${[12,11,10,9,8,7,6,5,4,3,2,1].map(k=>`<button data-k="${k}" class="${myPick()===k&&!tk.has(k)?'sel':''}" ${tk.has(k)?'disabled':''}>${face(k)}<span>${PICKNM[k]}</span>${tk.has(k)?'<em>접속 중</em>':''}</button>`).join('')}</div>`;
-  app.querySelectorAll('.faces button').forEach(b=>b.onclick=()=>{if(takenGlobal().has(+b.dataset.k))return toast('이미 다른 사람이 선택했습니다');store.setItem('lastop-pick',b.dataset.k);choosing=false;lobbyList()});
+  app.querySelectorAll('.faces button').forEach(b=>b.onclick=()=>{if(takenGlobal().has(+b.dataset.k))return toast('이미 다른 사람이 선택했습니다');setPick(b.dataset.k);choosing=false;lobbyList()});
 }
 function lobbyList(){gc();
   if(myPick()&&takenGlobal().has(myPick())){store.removeItem('lastop-pick')}
+  if(choosing&&!canFix())choosing=false;
   if(choosing||!myPick())return picker();if(making)return;
   if($('#rooms')){$('#rooms').innerHTML=roomsHTML();return bindRooms()}
-  app.innerHTML=hero('꼴등이 커피를 산다',1)+`<div class="mebar">${face(myPick())}<span><small>나는</small><b>${PICKNM[myPick()]}</b></span><button id="chg">변경</button></div><p class="sec">OPEN ROOMS</p><div class="rooms" id="rooms">${roomsHTML()}</div>
+  app.innerHTML=hero('꼴등이 커피를 산다',1)+`<div class="mebar">${face(myPick())}<span><small>나는</small><b>${PICKNM[myPick()]}</b></span></div>${canFix()&&lockFrom()&&Date.now()-lockFrom()<LOCK_FIX?`<button class="chg" id="chg">잘못 골랐나요? ${Math.ceil((LOCK_FIX-(Date.now()-lockFrom()))/60e3)}분 안에만 바꿀 수 있어요</button>`:''}<p class="sec">OPEN ROOMS</p><div class="rooms" id="rooms">${roomsHTML()}</div>
   <button class="cta" id="mk">새 작전실 만들기</button>`;bindRooms();
-  $('#chg').onclick=()=>{choosing=true;lobbyList()};
+  if($('#chg'))$('#chg').onclick=()=>{if(!canFix())return toast('지금은 프로필을 바꿀 수 없습니다');choosing=true;lobbyList()};
   $('#mk').onclick=()=>{making=true;gameChooser()};
 }
 let joining=false,autoTried=false,joinedPk=0;
@@ -631,7 +637,7 @@ function opSeq(r){const g={};(r.hit||[]).forEach(x=>(g[x.t]=g[x.t]||[]).push(x))
   let t=OPS.st;const arrows=[],groups=[];gs.forEach(G=>{G.list.forEach(x=>{arrows.push({...x,at:t});t+=OPS.ar});groups.push({t:G.t,ok:G.ok,n:G.list.length,at:t,take:G.list[0].take||0});t+=OPS.out});
   const ac=pl().filter(id=>{const c=r.ch[id];return c==='acc'&&(r.d[id]||0)>0});let acc=null;if(ac.length){acc={at:t,ids:ac};t+=OPS.acc}
   return{arrows,groups,acc,end:t+.2}}
-function opMap(r){const L=pl(),n=L.length,W=600,H=n>8?960:n>5?820:680,cx=W/2,cy=H/2,rx=W/2-66,ry=H/2-(n>8?84:74),pos={};const pts=[];let acc=0;
+function opMap(r){const L=pl(),n=L.length,aw=Math.min(app.clientWidth||360,480)-40,ah=Math.max(360,innerHeight-250),W=600,H=Math.round(Math.min(1400,Math.max(560,W*ah/aw))),cx=W/2,cy=H/2,rx=W/2-60,ry=H/2-70,pos={};const pts=[];let acc=0;
   for(let k=0;k<=720;k++){const a=-Math.PI/2+k/720*2*Math.PI,x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a);if(k){const q=pts[k-1];acc+=Math.hypot(x-q[0],y-q[1])}pts.push([x,y,acc])}
   L.forEach((id,i)=>{const tg=acc*i/n;let k=0;while(k<720&&pts[k][2]<tg)k++;pos[id]=[pts[k][0],pts[k][1]]});
   const sq=opSeq(r),gAt={},aAt={};sq.groups.forEach(G=>gAt[G.t]=G);sq.arrows.forEach(x=>{if(aAt[x.a]===undefined)aAt[x.a]=x.at});
@@ -652,19 +658,26 @@ function opMap(r){const L=pl(),n=L.length,W=600,H=n>8?960:n>5?820:680,cx=W/2,cy=
     sq.groups.map(G=>{const at=sq.arrows.filter(x=>x.t===G.t).map(x=>x.a),take=G.take;return`<p class="${G.ok?'okc':'blc'}" style="--a:${G.at}s;--d:${OPS.out}s">${G.ok?(take?`공격 성공 · <b>${esc(nm(G.t))}</b> −${take} → ${at.length>2?`<b>${at.length}명</b> 각`:at.map(a=>`<b>${esc(nm(a))}</b>`).join('·')+(at.length>1?' 각':'')} +${Math.floor(take/at.length)}`:`공격 성공 · <b>${esc(nm(G.t))}</b>는 털 칩이 없다`):`<b>${esc(nm(G.t))}</b> 방어 성공 · ${at.length>2?`<b>${at.length}명</b> 각`:at.map(a=>`<b>${esc(nm(a))}</b>`).join('·')+(at.length>1?' 각':'')} −${DEF*m}`}</p>`}).join('')+
     (sq.acc?`<p class="acc" style="--a:${sq.acc.at}s;--d:${OPS.acc}s">축적 성공 · ${sq.acc.ids.length>2?`<b>${sq.acc.ids.length}명</b>`:sq.acc.ids.map(a=>`<b>${esc(nm(a))}</b>`).join('·')} ${sq.acc.ids.length>1?'각 ':''}+${ACC*m}</p>`:'')+
     `<p class="fin" style="--a:${sq.end}s">${(()=>{const ok=sq.groups.filter(G=>G.ok).length,bl=sq.groups.length-ok,ac=sq.acc?sq.acc.ids.length:0,pt=[];if(ok)pt.push(`공격 성공 <b>${ok}</b>`);if(bl)pt.push(`방어 성공 <b>${bl}</b>`);if(ac)pt.push(`축적 <b>${ac}명</b>`);return pt.length?pt.join(' · '):'아무도 공격하지 않았다'})()}</p>`;
-  return{html:`<div class="opcap">${caps}</div><div class="opmap" style="aspect-ratio:${W}/${H};width:min(100%,calc((100dvh - 290px) * ${W} / ${H}))"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${arrows}${coins}</svg>${nodes}${fl}</div>`,end:sq.end}}
+  return{html:`<div class="opcap">${caps}</div><div class="opmap ${n>8?'dense':''}" style="aspect-ratio:${W}/${H};width:100%"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${arrows}${coins}</svg>${nodes}${fl}</div>`,end:sq.end}}
 function rankList(d,loser){
   const s=ids().slice().sort(better),cs=s.map(sc),best=sc(s[0]),worst=sc(s[s.length-1]),same=best===worst;let rk=0,prev=null;
   return `<div class="rk">${s.map((id,i)=>{const c=sc(id);if(c!==prev){rk=i+1;prev=c}const dv=d?d[id]||0:null,good=dv>0;
     return `<div class="rw ${id===pid?'me':''} ${(loser?id===loser:(c===worst&&!same))?'last':''} ${c===best&&!same?'first':''}"><span class="n">${rk}</span>${av(id)}<span class="nm">${esc(nm(id))}</span><span class="dl ${dv?(good?'p':'m'):''}">${dv?((dv>0?'+':'−')+Math.abs(dv)):''}</span><span class="c">${c}</span></div>`}).join('')}</div>`}
+const rankSeen={};const rkKey=()=>code+':'+(R.g||0)+':'+GK()+':'+R.round;
 function reveal(){
-  const res=R.results&&R.results[R.round];if(!res)return;const last=R.round>=GR()-1&&!isEx(),g=GK(),mp=g==='uniq'?uniqMap(res):g==='bomb'?bombMap(res):opMap(res),T=mp.end+.4;
-  app.innerHTML=`${topbar()}${header()}<h2 class="h2 gold" style="text-align:center">${g==='uniq'?'카드 공개':g==='bomb'?'금고 폭발':'작전 공개'}</h2>${mp.html}
-  <div class="later" style="--t:${T}s">${g==="bomb"?"":`<p class="sec">STANDINGS</p>${rankList(res.d)}`}
-  </div><div id="rdy" class="fbar" data-l="${last||isEx()?'결과 보기':'다음'}">${rdyBox(last||isEx()?'결과 보기':'다음')}</div>
-  <button class="lnk" id="skip">연출 건너뛰기</button>`;bindRdy();
+  const res=R.results&&R.results[R.round];if(!res)return;const last=R.round>=GR()-1&&!isEx(),g=GK();
+  if(rankSeen[rkKey()])return rankPage(res,last);
+  const mp=g==='uniq'?uniqMap(res):g==='bomb'?bombMap(res):opMap(res);
+  app.innerHTML=`${topbar()}${header()}${g==='op'?'':`<h2 class="h2 gold" style="text-align:center">${g==='uniq'?'카드 공개':'금고 폭발'}</h2>`}${mp.html}
+  <div class="fbar"><div class="fin2"><button class="cta" id="seeRk">순위 보기</button></div></div>
+  <button class="lnk" id="skip">연출 건너뛰기</button>`;
+  $('#seeRk').onclick=()=>{rankSeen[rkKey()]=1;render()};
   if($('#skip'))$('#skip').onclick=()=>{app.querySelectorAll('*').forEach(e=>{e.style.animationDelay='0s';e.style.animationDuration='0.01s'});$('#skip').remove()};
 }
+function rankPage(res,last){const lb=last||isEx()?'최종 결과 보기':'다음 라운드';
+  app.innerHTML=`${topbar()}${header()}<h2 class="h2 gold" style="text-align:center">현재 순위</h2><p class="desc" style="text-align:center">${isEx()?'동점자 결정전 결과':`${R.round+1}라운드까지의 합계`} · <button class="chg" id="back" style="display:inline;margin:0">결과 다시 보기</button></p>${rankList(res.d)}
+  <div id="rdy" class="fbar" data-l="${lb}">${rdyBox(lb)}</div>`;
+  bindRdy();$('#back').onclick=()=>{rankSeen[rkKey()]=0;render()};window.scrollTo(0,0)}
 function end(){
   const tied=R.tied||[],L=R.loser;
   if(!L&&tied.length>1){
