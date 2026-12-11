@@ -682,9 +682,9 @@ function reveal(){
   if($('#skip'))$('#skip').onclick=()=>{app.querySelectorAll('*').forEach(e=>{e.style.animationDelay='0s';e.style.animationDuration='0.01s'});$('#skip').remove()};
 }
 function rankPage(res,last){const lb=last||isEx()?'최종 결과 보기':'다음 라운드';
-  app.innerHTML=`${topbar()}${header()}<h2 class="h2 gold" style="text-align:center">현재 순위</h2><p class="desc" style="text-align:center">${isEx()?'동점자 결정전 결과':`${R.round+1}라운드까지의 합계`} · <button class="chg" id="back" style="display:inline;margin:0">결과 다시 보기</button></p>${rankList(res.d)}
+  app.innerHTML=`${topbar()}${header()}<h2 class="h2 gold" style="text-align:center">현재 순위</h2><p class="desc" style="text-align:center">${isEx()?'동점자 결정전 결과':`${R.round+1}라운드까지의 합계`}</p>${rankList(res.d)}
   <div id="rdy" class="fbar" data-l="${lb}">${rdyBox(lb)}</div>`;
-  bindRdy();$('#back').onclick=()=>{rankSeen[rkKey()]=0;render()};window.scrollTo(0,0)}
+  bindRdy();window.scrollTo(0,0)}
 function end(){
   const tied=R.tied||[],L=R.loser;
   if(!L&&tied.length>1){
