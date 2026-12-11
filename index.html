@@ -163,7 +163,7 @@ input::placeholder{color:var(--mu2)}
 .cof p{color:var(--mu);margin-top:4px;font-size:15px}
 .roul{font-family:var(--serif);font-weight:700;font-size:40px;text-align:center;padding:26px 0;min-height:100px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);transform:translateX(-50%);background:#000;border:1px solid var(--ln2);padding:11px 18px;font-size:14px;z-index:20;max-width:90vw;white-space:nowrap}
-.fbar{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:26px 20px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(180deg,#08050400 0,#080504 20px);border-top:0}
+.fbar{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:0 20px calc(env(safe-area-inset-bottom) + 14px);pointer-events:none}.fbar .cta{pointer-events:auto}
 .fin2{max-width:440px;margin:0 auto}
 .fbar .cta{margin-top:8px;min-height:56px}
 .fbar .cta.done{background:#120c08;color:var(--ac2);border:1px solid var(--ac);box-shadow:0 10px 30px #000a}
@@ -172,7 +172,7 @@ input::placeholder{color:var(--mu2)}
 .rda{display:flex;flex-wrap:wrap;gap:4px;flex:1}
 .rda i{display:block;opacity:.35;transition:opacity .2s}.rda i.on{opacity:1}
 .rda .av{width:24px;height:24px}.rda i.on .av{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
-body:has(.fbar) #app{padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
+body:has(.fbar) #app{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .spacer{flex:1;min-height:10px}
 .qr{display:flex;justify-content:center;margin:4px 0 10px}
 .qr img,.qr canvas{background:#f6f0e4;padding:8px;width:150px;height:150px}
@@ -273,8 +273,7 @@ const need=()=>ids().filter(id=>online()[id]);
 const rdy=()=>R&&R.ready&&R.ready[stage()]||{};
 const allReady=()=>{const n=need();return n.length>=(R.phase==='lobby'?2:1)&&n.every(id=>rdy()[id])};
 function rdyBox(label){const st=stage(),me=!!rdy()[pid],n=need(),k=n.filter(id=>rdy()[id]).length;
-  return `<div class="fin2"><div class="rdr"><span class="rdc"><b>${k}</b>/${n.length}</span><span class="rda">${n.map(id=>`<i class="${rdy()[id]?'on':''}">${av(id)}</i>`).join('')}</span></div>
-  <button class="cta ${me?'done':''}" id="rd" ${R.phase==='lobby'&&n.length<2?'disabled':''}>${me?'대기 중 · 누르면 취소':R.phase==='lobby'&&n.length<2?'2명 이상 필요':label}</button></div>`}
+  return `<div class="fin2"><button class="cta ${me?'done':''}" id="rd" ${R.phase==='lobby'&&n.length<2?'disabled':''}>${me?'대기 중 · 누르면 취소':R.phase==='lobby'&&n.length<2?'2명 이상 필요':label}</button></div>`}
 function bindRdy(){const b=$('#rd');if(b)b.onclick=()=>{const st=stage();if(!st)return;api.set(`rooms/${code}/ready/${st}/${pid}`,rdy()[pid]?null:true);navigator.vibrate&&navigator.vibrate(15)}}
 function updRdy(label){const e=$('#rdy');if(e){e.innerHTML=rdyBox(e.dataset.l);bindRdy()}}
 let advKey='';
@@ -400,7 +399,7 @@ function opMap(r){const L=ids(),n=L.length,W=600,H=n>8?960:n>5?820:680,cx=W/2,cy
     sq.groups.map(G=>{const at=sq.arrows.filter(x=>x.t===G.t).map(x=>x.a),take=G.take;return`<p class="${G.ok?'okc':'blc'}" style="--a:${G.at}s;--d:${OPS.out}s">${G.ok?(take?`공격 성공 · <b>${esc(nm(G.t))}</b> −${take} → ${at.length>2?`<b>${at.length}명</b> 각`:at.map(a=>`<b>${esc(nm(a))}</b>`).join('·')+(at.length>1?' 각':'')} +${Math.floor(take/at.length)}`:`공격 성공 · <b>${esc(nm(G.t))}</b>는 털 칩이 없다`):`<b>${esc(nm(G.t))}</b> 방어 성공 · ${at.length>2?`<b>${at.length}명</b> 각`:at.map(a=>`<b>${esc(nm(a))}</b>`).join('·')+(at.length>1?' 각':'')} −${DEF*m}`}</p>`}).join('')+
     (sq.acc?`<p class="acc" style="--a:${sq.acc.at}s;--d:${OPS.acc}s">축적 성공 · ${sq.acc.ids.length>2?`<b>${sq.acc.ids.length}명</b>`:sq.acc.ids.map(a=>`<b>${esc(nm(a))}</b>`).join('·')} ${sq.acc.ids.length>1?'각 ':''}+${ACC*m}</p>`:'')+
     `<p class="fin" style="--a:${sq.end}s">${(()=>{const ok=sq.groups.filter(G=>G.ok).length,bl=sq.groups.length-ok,ac=sq.acc?sq.acc.ids.length:0,pt=[];if(ok)pt.push(`공격 성공 <b>${ok}</b>`);if(bl)pt.push(`방어 성공 <b>${bl}</b>`);if(ac)pt.push(`축적 <b>${ac}명</b>`);return pt.length?pt.join(' · '):'아무도 공격하지 않았다'})()}</p>`;
-  return{html:`<div class="opcap">${caps}</div><div class="opmap" style="aspect-ratio:${W}/${H}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${arrows}${coins}</svg>${nodes}${fl}</div>`,end:sq.end}}
+  return{html:`<div class="opcap">${caps}</div><div class="opmap" style="aspect-ratio:${W}/${H};width:min(100%,calc((100dvh - 290px) * ${W} / ${H}))"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${arrows}${coins}</svg>${nodes}${fl}</div>`,end:sq.end}}
 function rankList(d,loser){
   const s=ids().slice().sort((a,b)=>P()[b].chips-P()[a].chips),cs=s.map(i=>P()[i].chips),lo=Math.min(...cs),hi=Math.max(...cs);let rk=0,prev=null;
   return `<div class="rk">${s.map((id,i)=>{const c=P()[id].chips;if(c!==prev){rk=i+1;prev=c}const dv=d?d[id]||0:null;
