@@ -197,7 +197,7 @@ body:has(.fbar) #app{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .ucap{position:relative;height:40px;margin:10px 0 6px}
 .ucap p{position:absolute;left:50%;top:0;transform:translateX(-50%);white-space:nowrap;font-size:14px;opacity:0;background:#0d0906ee;border:1px solid var(--ln);padding:6px 12px;animation:capw var(--d) linear var(--a) both}
 .ucap p b{color:var(--ac2)}.ucap p.okc{color:#ffe3a8;animation:capf .5s ease var(--a) both;opacity:1}.ucap p.blc{color:#ff9a85}
-.ub{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;align-items:end;margin-top:8px}
+.ub{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;align-items:end;margin-top:8px;padding-bottom:24px}
 .uc{display:grid;justify-items:center;align-content:end;gap:6px;min-height:150px;position:relative}
 .us{display:grid;justify-items:center}
 .uf{display:grid;justify-items:center;margin-top:-8px;animation:ufd .45s cubic-bezier(.2,1.4,.4,1) var(--a) both}
@@ -207,7 +207,7 @@ body:has(.fbar) #app{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .uf.me .av{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
 @keyframes ufd{from{opacity:0;transform:translateY(-30px)}}
 .un{display:grid;place-items:center;width:100%;aspect-ratio:3/4;border:1px solid var(--ln2);background:#120c08;font-family:var(--num);font-size:22px;color:var(--mu2)}
-.uc em{position:absolute;top:-18px;font-style:normal;font-family:var(--num);font-weight:700;font-size:16px;opacity:0;animation:capf .4s ease var(--x) both}
+.uc em{position:absolute;bottom:-22px;font-style:normal;font-family:var(--num);font-weight:700;font-size:16px;animation:capf .4s ease var(--x) both}
 .uc.dup .un{animation:udup .4s ease var(--x) both}.uc.dup em{color:var(--red)}.uc.one em{color:var(--ink)}.uc.dup .uf{animation:ufd .45s cubic-bezier(.2,1.4,.4,1) var(--a) both,udim .4s ease var(--x) forwards}
 @keyframes udup{to{border-color:#8a3a33;background:#2a0f0c;color:var(--red)}}@keyframes udim{to{opacity:.45;filter:grayscale(1)}}
 .uc.win .un{animation:uwin .6s ease var(--x) both}.uc.win em{color:var(--ac2)}
@@ -385,7 +385,7 @@ function resolveUniq(){
   const mv=moves(),ch={},ns=[],cnt={};
   pl().forEach(id=>{let n=mv[id]&&+mv[id].n;const L=leftCards(id);if(!n||!L.includes(n)){ns.push(id);n=L[Math.floor(Math.random()*L.length)]||1}ch[id]=n;cnt[n]=(cnt[n]||0)+1});
   const uniq=Object.keys(cnt).map(Number).filter(n=>cnt[n]===1),win=uniq.length?Math.min(...uniq):0,d={},up={};
-  pl().forEach(id=>{const n=ch[id];d[id]=cnt[n]>1?0:n===win?2:1;up['players/'+id+'/chips']=(P()[id].chips||0)+d[id];up['players/'+id+'/used/'+n]=true});
+  pl().forEach(id=>{const n=ch[id];d[id]=cnt[n]>1?-cnt[n]:n===win?5:1;up['players/'+id+'/chips']=(P()[id].chips||0)+d[id];up['players/'+id+'/used/'+n]=true});
   up['results/'+R.round]={ch,d,win,ns,m:1};up.phase='reveal';up.deadline=0;api.update('rooms/'+code,up)}
 let bombDone='';
 function resolveBomb(){const key=code+R.round+(R.t0||0);if(bombDone===key)return;bombDone=key;
@@ -415,7 +415,7 @@ function playUniq(){
   const mine=moves()[pid],L=leftCards(pid),cnt=pl().filter(id=>moves()[id]).length;if(!pick&&mine)pick={n:mine.n};
   const same=mine&&pick&&+mine.n===+pick.n,u=usedOf(pid);
   app.innerHTML=`${topbar()}${header()}${exBanner()}<div class="bar"><i style="width:${Math.max(0,(R.deadline-now())/(UQ_TURN*10))}%"></i></div>
-  <h2 class="h2 gold">숫자 카드를 내라</h2><p class="desc">남은 시간 <b id="sec">${Math.max(0,Math.ceil((R.deadline-now())/1000))}초</b> · 겹치지 않은 가장 작은 수 <b>+2</b> · 겹치지 않은 수 <b>+1</b> · 겹치면 <b>0</b></p>
+  <h2 class="h2 gold">숫자 카드를 내라</h2><p class="desc">남은 시간 <b id="sec">${Math.max(0,Math.ceil((R.deadline-now())/1000))}초</b> · 겹치지 않은 가장 작은 수 <b>+5</b> · 겹치지 않은 수 <b>+1</b> · 겹치면 <b>−겹친 인원</b></p>
   <div class="cards">${Array.from({length:UQ_CARDS},(_,i)=>i+1).map(n=>`<button data-n="${n}" class="${pick&&+pick.n===n?'on':''}" ${u(n)?'disabled':''}><b>${n}</b>${u(n)?'<em>사용</em>':''}</button>`).join('')}</div>
   <p class="desc" style="margin-top:10px">카드는 한 번씩만 쓸 수 있습니다 · 남은 카드 <b>${L.length}</b>장${isEx()?'':` · 남은 라운드 <b>${GR()-R.round}</b>`}</p>
   <button class="cta ${same?'done':''}" id="sb" ${!pick?'disabled':''}>${same?'제출 완료 ✓':'제출'}</button>
@@ -426,8 +426,8 @@ function playUniq(){
   $('#sb').onclick=()=>{if(!pick||same)return;api.set(`rooms/${code}/moves/${R.round}/${pid}`,{n:pick.n});navigator.vibrate&&navigator.vibrate(20)}}
 function uniqMap(r){
   const cols={};pl().forEach(id=>{(cols[r.ch[id]]=cols[r.ch[id]]||[]).push(id)});const ns=Array.from({length:UQ_CARDS},(_,i)=>i+1),D=.35,T1=.6+pl().length*.12,T2=T1+.9,T3=T2+1.1;
-  let k=0;const html=`<div class="ucap"><p style="--a:.2s;--d:${T1}s">카드 공개</p><p class="blc" style="--a:${T1}s;--d:${T2-T1}s">겹친 숫자는 <b>0점</b></p><p class="okc" style="--a:${T2}s;--d:999s">${r.win?`최저 유일수 <b>${r.win}</b> · ${esc(nm(cols[r.win][0]))} <b>+2점</b>`:'유일한 숫자가 없다'}</p></div>
-  <div class="ub">${ns.map(n=>{const c=cols[n]||[],dup=c.length>1,win=n===r.win;return `<div class="uc ${dup?'dup':''} ${win?'win':''} ${c.length===1&&!win?'one':''}" style="--x:${dup?T1:T2}s"><div class="us">${c.map(id=>`<span class="uf ${id===pid?'me':''}" style="--a:${(.4+(k++)*.12).toFixed(2)}s">${av(id)}<i>${esc(nm(id))}</i></span>`).join('')}</div><b class="un">${n}</b>${dup?`<em>0</em>`:win?`<em>+2</em>`:c.length===1?`<em class="o">+1</em>`:''}</div>`}).join('')}</div>`;
+  let k=0;const html=`<div class="ucap"><p style="--a:.2s;--d:${T1}s">카드 공개</p><p class="blc" style="--a:${T1}s;--d:${T2-T1}s">겹친 숫자는 <b>겹친 인원만큼 감점</b></p><p class="okc" style="--a:${T2}s;--d:999s">${r.win?`최저 유일수 <b>${r.win}</b> · ${esc(nm(cols[r.win][0]))} <b>+5점</b>`:'유일한 숫자가 없다'}</p></div>
+  <div class="ub">${ns.map(n=>{const c=cols[n]||[],dup=c.length>1,win=n===r.win;return `<div class="uc ${dup?'dup':''} ${win?'win':''} ${c.length===1&&!win?'one':''}" style="--x:${dup?T1:T2}s"><div class="us">${c.map(id=>`<span class="uf ${id===pid?'me':''}" style="--a:${(.4+(k++)*.12).toFixed(2)}s">${av(id)}<i>${esc(nm(id))}</i></span>`).join('')}</div><b class="un">${n}</b>${dup?`<em>−${c.length}</em>`:win?`<em>+5</em>`:c.length===1?`<em class="o">+1</em>`:''}</div>`}).join('')}</div>`;
   return{html,end:T3}}
 function bombMap(r){
   const L=pl().slice().sort((a,b)=>(r.ch[a]||9e15)-(r.ch[b]||9e15)),bs=(r.bm-r.t0)/1000,mx=Math.max(bs,1)+1;let i=0;
@@ -449,7 +449,8 @@ const rulesOp=()=>`<p class="sec">RULES</p><div class="box rules">
   <div class="r"><span>벌칙</span><span>최종 <b>꼴등이 커피</b>를 산다</span></div></div>`;
 const rulesUniq=()=>`<p class="sec">RULES</p><div class="box rules">
   <div class="r"><span>카드</span><span>각자 숫자 카드 <b>1~${UQ_CARDS}</b>을 가지고 한 라운드에 한 장씩 낸다 · <b>한 번 쓴 카드는 다시 못 쓴다</b></span></div>
-  <div class="r"><span>점수</span><span>겹치지 않은 숫자 중 <b>가장 작은 수 +2점</b> · 그 밖의 겹치지 않은 수 <b>+1점</b> · 남과 겹치면 <b>0점</b></span></div>
+  <div class="r"><span>점수</span><span>겹치지 않은 숫자 중 <b>가장 작은 수 +5점</b> · 그 밖의 겹치지 않은 수 <b>+1점</b></span></div>
+  <div class="r"><span>겹침</span><span>남과 겹치면 <b>겹친 인원 수만큼 감점</b> · 2명이면 각자 −2, 3명이면 각자 −3</span></div>
   <div class="r"><span>${GAMES.uniq.rounds}라운드</span><span>최대 ${MAXP}명 · ${UQ_TURN}초 안에 안 내면 남은 카드 중 무작위</span></div>
   <div class="r"><span>벌칙</span><span>최종 <b>점수가 가장 낮은 사람</b>이 커피를 산다 · 동점이면 동점자끼리 <b>엑스트라 라운드</b></span></div></div>`;
 const rulesBomb=()=>`<p class="sec">RULES</p><div class="box rules">
@@ -583,7 +584,7 @@ function opMap(r){const L=pl(),n=L.length,W=600,H=n>8?960:n>5?820:680,cx=W/2,cy=
   return{html:`<div class="opcap">${caps}</div><div class="opmap" style="aspect-ratio:${W}/${H};width:min(100%,calc((100dvh - 290px) * ${W} / ${H}))"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${arrows}${coins}</svg>${nodes}${fl}</div>`,end:sq.end}}
 function rankList(d,loser){
   const s=ids().slice().sort(better),cs=s.map(sc),best=sc(s[0]),worst=sc(s[s.length-1]),same=best===worst;let rk=0,prev=null;
-  return `<div class="rk">${s.map((id,i)=>{const c=sc(id);if(c!==prev){rk=i+1;prev=c}const dv=d?d[id]||0:null,good=GK()==='uniq'?dv<0:dv>0;
+  return `<div class="rk">${s.map((id,i)=>{const c=sc(id);if(c!==prev){rk=i+1;prev=c}const dv=d?d[id]||0:null,good=dv>0;
     return `<div class="rw ${id===pid?'me':''} ${(loser?id===loser:(c===worst&&!same))?'last':''} ${c===best&&!same?'first':''}"><span class="n">${rk}</span>${av(id)}<span class="nm">${esc(nm(id))}</span><span class="dl ${dv?(good?'p':'m'):''}">${dv?((dv>0?'+':'−')+Math.abs(dv)):''}</span><span class="c">${c}</span></div>`}).join('')}</div>`}
 function reveal(){
   const res=R.results&&R.results[R.round];if(!res)return;const last=R.round>=GR()-1&&!isEx(),g=GK(),mp=g==='uniq'?uniqMap(res):g==='bomb'?bombMap(res):opMap(res),T=mp.end+.4;
