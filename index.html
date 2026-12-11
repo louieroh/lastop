@@ -186,7 +186,8 @@ body:has(.fbar) #app{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .gt2{display:grid;gap:4px}
 .gm.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset;background:linear-gradient(90deg,#2a1f0f,#0d0906)}
 .vts{display:flex!important;flex-wrap:wrap;gap:4px;min-height:26px;align-items:center}.vts i{display:block}.vts .av{width:24px;height:24px}.vts em{font-style:normal;font-size:12px;color:var(--mu2)}
-.gm:active{border-color:var(--ac)}
+.gm:not(:disabled):active{transform:none;filter:none}
+.gm.tap{animation:gtap .22s ease}@keyframes gtap{40%{transform:scale(.96)}}
 .gm small{font-size:11px;letter-spacing:.3em;color:var(--ac);font-weight:700}
 .gm b{font-family:var(--serif);font-weight:700;font-size:26px;line-height:1.25}
 .gm span{font-size:14px;color:var(--mu);line-height:1.5}
@@ -538,7 +539,7 @@ let choosing=false,making=false;
 function gameChooser(){
   app.innerHTML=hero('어떤 게임으로 붙을까',1)+`<div class="gms">${Object.entries(GAMES).map(([k,g])=>`<button class="gm" data-g="${k}"><span class="gi">${GICON[k]}</span><span class="gt2"><small>${g.en}</small><b>${g.t}</b><span>${g.desc}</span><i>${g.rounds}라운드 · ${g.t==='최저 유일수'?'점수가':'칩이'} 가장 적은 사람이 커피</i></span></button>`).join('')}</div><button class="lnk" id="bk">← 방 목록</button>`;
   $('#bk').onclick=()=>{making=false;lobbyList()};
-  app.querySelectorAll('.gm').forEach(b=>b.onclick=async()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];
+  app.querySelectorAll('.gm').forEach(b=>b.onclick=async()=>{b.classList.add('tap');await new Promise(r=>setTimeout(r,180));const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];
     await api.set('rooms/'+c,{host:pid,game:b.dataset.g,phase:'lobby',round:0,created:now()});location.href=link(c)})}
 function takenGlobal(){const t=new Set();for(const r of Object.values(ROOMS||{})){if(!r||now()-(r.created||0)>ROOM_TTL)continue;const on=r.online||{};for(const [id,p] of Object.entries(r.players||{}))if(okPk(p)&&id!==pid&&!p.bot&&on[id])t.add(p.pk)}return t}
 function picker(){const tk=takenGlobal();
@@ -600,7 +601,7 @@ function pickView(){const v=R.votes||{},n=need(),mine=v[pid],k=n.filter(id=>v[id
   app.innerHTML=hero('다음 판은 무엇으로 붙을까',1)+`<p class="kick" style="margin:0 0 12px">모두 투표하면 가장 많은 표를 받은 게임으로 · 동률이면 무작위</p>
   <div class="gms">${Object.entries(GAMES).map(([g,G])=>{const who=n.filter(id=>v[id]===g);return `<button class="gm ${mine===g?'on':''}" data-g="${g}"><span class="gi">${GICON[g]}</span><span class="gt2"><small>${G.en}</small><b>${G.t}</b><span class="vts">${who.map(id=>`<i>${av(id)}</i>`).join('')||'<em>아직 표 없음</em>'}</span></span></button>`}).join('')}</div>
   <p class="subst" style="margin-top:14px"><b>${k}</b> / ${n.length} 투표</p><button class="lnk" id="bk">← 방 목록</button>`;
-  app.querySelectorAll('.gm').forEach(b=>b.onclick=()=>{api.set(`rooms/${code}/votes/${pid}`,b.dataset.g);navigator.vibrate&&navigator.vibrate(15)});$('#bk').onclick=leave}
+  app.querySelectorAll('.gm').forEach(b=>b.onclick=()=>{b.classList.remove('tap');void b.offsetWidth;b.classList.add('tap');setTimeout(()=>api.set(`rooms/${code}/votes/${pid}`,b.dataset.g),180);navigator.vibrate&&navigator.vibrate(15)});$('#bk').onclick=leave}
 function header(){const r=R.round,m=mult(r);return `<div class="hdr"><span class="q ${m>1?'x2':''}">${isEx()?`${GM().t} · EXTRA ROUND ${r-GR()+1}`:m>1?'FINAL ROUND · ×2':`${GM().t} · ROUND ${String(r+1).padStart(2,'0')} / ${String(GR()).padStart(2,'0')}`}</span><span class="mc">${GM().me}<b>${sc(pid)}</b></span></div>`}
 function play(){
   const mine=moves()[pid];if(!pick&&mine)pick={...mine};const m=mult(R.round);
