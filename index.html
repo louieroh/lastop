@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0605">
+<title>최후의 작전 · 커피 내기</title>
+<style>
+:root{--bg:#0a0605;--card:#17100e;--line:#2e211d;--red:#d4223a;--gold:#e2b85a;--txt:#f3ece6;--mut:#9a8d86;--ok:#3fbf7f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;background:radial-gradient(120% 60% at 50% -10%,#3a0d14 0%,transparent 60%),var(--bg)}
+#app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 24px);min-height:100dvh;display:flex;flex-direction:column}
+h1,h2,h3,p{margin:0}
+.brand{text-align:center;margin:18px 0 26px}
+.brand small{display:block;letter-spacing:.32em;font-size:11px;color:var(--gold);margin-bottom:8px}
+.brand h1{font-size:38px;font-weight:900;letter-spacing:-.02em}
+.brand p{color:var(--mut);font-size:14px;margin-top:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+input{width:100%;font:inherit;font-size:18px;padding:15px 16px;border-radius:14px;border:1px solid var(--line);background:#0f0a09;color:var(--txt);outline:none}
+input:focus{border-color:var(--gold)}
+.btn{display:block;width:100%;font:inherit;font-size:18px;font-weight:800;padding:17px;border:0;border-radius:16px;background:var(--red);color:#fff;margin-top:12px;cursor:pointer;transition:transform .08s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn.sub{background:#241815;color:var(--txt);border:1px solid var(--line)}
+.btn.gold{background:var(--gold);color:#1a1006}
+.btn:disabled{opacity:.4}
+.lbl{font-size:13px;color:var(--mut);margin-bottom:8px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.top .rd{font-size:13px;letter-spacing:.2em;color:var(--gold);font-weight:800}
+.top .me{font-size:13px;color:var(--mut)}
+.top .me b{color:var(--txt);font-size:17px}
+.timer{height:6px;border-radius:3px;background:#241815;overflow:hidden;margin-bottom:18px}
+.timer i{display:block;height:100%;background:var(--gold);transition:width 1s linear}
+.big{font-size:26px;font-weight:900;margin-bottom:6px;letter-spacing:-.01em}
+.desc{color:var(--mut);font-size:14px;line-height:1.5;margin-bottom:16px}
+.acts{display:grid;gap:10px}
+.act{display:flex;align-items:center;gap:14px;text-align:left;font:inherit;padding:16px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer}
+.act .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:#241815;flex:none}
+.act b{display:block;font-size:19px}
+.act span{font-size:13px;color:var(--mut)}
+.act.on{border-color:var(--gold);background:#231a10}
+.act.atk.on{border-color:var(--red);background:#2a0f13}
+.tg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tg button{font:inherit;padding:12px 6px;border-radius:12px;border:2px solid var(--line);background:#120c0b;color:var(--txt);cursor:pointer}
+.tg button small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.tg button.on{border-color:var(--red);background:#2a0f13}
+.subst{text-align:center;color:var(--mut);font-size:14px;margin-top:14px}
+.subst b{color:var(--ok)}
+.pl{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 12px;border-radius:999px;background:#241815;font-size:14px;border:1px solid var(--line)}
+.chip.ok{border-color:var(--ok);color:#bff0d6}
+.chip.me{border-color:var(--gold)}
+.code{font-size:44px;font-weight:900;letter-spacing:.18em;text-align:center;color:var(--gold)}
+#qr{display:flex;justify-content:center;margin:14px 0 6px}
+#qr img,#qr canvas{background:#fff;padding:10px;border-radius:12px;width:200px;height:200px}
+.copy{display:block;text-align:center;font-size:13px;color:var(--mut);text-decoration:underline;margin-top:4px;cursor:pointer}
+.log{display:grid;gap:8px}
+.ev{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);opacity:0;transform:translateY(8px);animation:in .45s forwards}
+.ev .k{font-size:12px;font-weight:800;padding:4px 8px;border-radius:8px;flex:none}
+.ev .k.s{background:var(--red);color:#fff}.ev .k.f{background:#3a3a3a;color:#ddd}.ev .k.a{background:#2b2410;color:var(--gold)}.ev .k.d{background:#10233a;color:#9cc7ff}
+.ev .t{flex:1;font-size:15px}
+.ev .v{font-weight:900;font-size:15px}
+.pos{color:var(--ok)}.neg{color:#ff6b7d}
+@keyframes in{to{opacity:1;transform:none}}
+.rank{display:grid;gap:6px}
+.rk{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.rk .n{width:26px;font-weight:900;color:var(--mut)}
+.rk .nm{flex:1;font-weight:700}
+.rk .c{font-weight:900;font-size:18px}
+.rk .dl{font-size:13px;width:44px;text-align:right}
+.rk.me{border-color:var(--gold)}
+.rk.last{border-color:var(--red);background:#2a0f13}
+.rk.first .n{color:var(--gold)}
+.sec{font-size:13px;letter-spacing:.14em;color:var(--gold);font-weight:800;margin:18px 0 10px}
+.coffee{text-align:center;padding:26px 16px;border-radius:20px;background:linear-gradient(160deg,#3a0d14,#170807);border:1px solid #5a1a22;margin-bottom:16px}
+.coffee .cup{font-size:54px}
+.coffee h2{font-size:30px;font-weight:900;margin-top:6px}
+.coffee p{color:#e8c9c9;margin-top:6px}
+.wait{text-align:center;color:var(--mut);margin-top:14px;font-size:14px}
+.spacer{flex:1}
+.rules{font-size:14px;line-height:1.65;color:#d9cfc9}
+.rules b{color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9}
+.roul{font-size:34px;font-weight:900;text-align:center;padding:20px 0;color:var(--gold)}
+.hostbar{margin-top:16px}
+.err{color:#ff8a97;font-size:14px;margin-top:8px;text-align:center}
+</style>
+</head><body>
+<div id="app"><div class="brand"><small>LAST OPERATION</small><h1>최후의 작전</h1><p>연결 중…</p></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+/* ===== 설정 : Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹) 의 firebaseConfig 를 붙여넣기 ===== */
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "clipdesign-72d30.firebaseapp.com",
+  databaseURL: "https://clipdesign-72d30-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "clipdesign-72d30"
+};
+/* ===== 게임 규칙 ===== */
+const START=10, ROUNDS=5, ACC=4, STEAL=6, DEF=2, TURN=40; // 초
+
+const qs=new URLSearchParams(location.search), MOCK=qs.has('mock');
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let off=0; // server time offset
+const now=()=>Date.now()+off;
+
+/* ---------- backend ---------- */
+let api;
+function getIn(o,p){for(const k of p.split('/').filter(Boolean)){if(o==null)return null;o=o[k]}return o??null}
+function setIn(o,p,v){const ks=p.split('/').filter(Boolean);let c=o;for(let i=0;i<ks.length-1;i++){if(typeof c[ks[i]]!=='object'||c[ks[i]]===null)c[ks[i]]={};c=c[ks[i]]}if(v===null)delete c[ks.at(-1)];else c[ks.at(-1)]=JSON.parse(JSON.stringify(v))}
+if(MOCK){
+  const K='lastop-mock',load=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
+  const subs=[];const fire=()=>{const d=load();subs.forEach(s=>s.cb(getIn(d,s.p)))};
+  addEventListener('storage',e=>{if(e.key===K)fire()});
+  const w=f=>{const d=load();f(d);localStorage.setItem(K,JSON.stringify(d));setTimeout(fire,0)};
+  api={sub:(p,cb)=>{subs.push({p,cb});cb(getIn(load(),p))},set:async(p,v)=>w(d=>setIn(d,p,v)),update:async(p,o)=>w(d=>{for(const k in o)setIn(d,p+'/'+k,o[k])}),get:async p=>getIn(load(),p)};
+}else{
+  if(!FIREBASE_CONFIG.databaseURL){app.innerHTML='<div class="brand"><small>LAST OPERATION</small><h1>최후의 작전</h1><p>Firebase 설정이 아직 없습니다.<br>index.html 상단의 FIREBASE_CONFIG를 채워주세요.</p></div>';throw 0}
+  const V='10.12.2',B=`https://www.gstatic.com/firebasejs/${V}/`;
+  const {initializeApp}=await import(B+'firebase-app.js');
+  const F=await import(B+'firebase-database.js');
+  const db=F.getDatabase(initializeApp(FIREBASE_CONFIG));
+  F.onValue(F.ref(db,'.info/serverTimeOffset'),s=>{off=s.val()||0});
+  api={sub:(p,cb)=>F.onValue(F.ref(db,p),s=>cb(s.val())),set:(p,v)=>F.set(F.ref(db,p),v),update:(p,o)=>F.update(F.ref(db,p),o),get:async p=>(await F.get(F.ref(db,p))).val()};
+}
+
+/* ---------- identity ---------- */
+const store=MOCK?sessionStorage:localStorage;
+let pid=store.getItem('lastop-pid');if(!pid){pid=Math.random().toString(36).slice(2,10);store.setItem('lastop-pid',pid)}
+const savedName=()=>store.getItem('lastop-name')||'';
+
+/* ---------- state ---------- */
+let code=(qs.get('r')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4), R=null, pick=null, roulT=null;
+const link=c=>location.origin+location.pathname+'?r='+c+(MOCK?'&mock':'');
+const P=()=>R&&R.players||{};
+const ids=()=>Object.keys(P()).sort((a,b)=>(P()[a].j||0)-(P()[b].j||0));
+const nm=id=>P()[id]?P()[id].name:'?';
+const isHost=()=>R&&R.host===pid;
+const mult=r=>r===ROUNDS-1?2:1;
+const moves=()=>R&&R.moves&&R.moves[R.round]||{};
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+
+/* ---------- resolve (host) ---------- */
+function resolve(){
+  const m=mult(R.round),mv=moves(),ch={},d={};
+  ids().forEach(id=>{let c=mv[id];if(!c||(c.t==='atk'&&(!P()[c.v]||c.v===id)))c={t:'acc',auto:!mv[id]};ch[id]=c;d[id]=0});
+  const by={},hit=[];
+  ids().forEach(id=>{if(ch[id].t==='atk')(by[ch[id].v]=by[ch[id].v]||[]).push(id)});
+  for(const t in by){const at=by[t];
+    if(ch[t].t==='def'){at.forEach(a=>{d[a]-=DEF*m;hit.push({a,t,ok:0})})}
+    else{const take=Math.min(STEAL*m,P()[t].chips);d[t]-=take;const sh=Math.floor(take/at.length);at.forEach(a=>{d[a]+=sh;hit.push({a,t,ok:1,g:sh})});hit.push({t,lost:take})}}
+  ids().forEach(id=>{if(ch[id].t==='acc'&&!by[id])d[id]+=ACC*m});
+  const up={};ids().forEach(id=>{const c=Math.max(0,P()[id].chips+d[id]);d[id]=c-P()[id].chips;up['players/'+id+'/chips']=c});
+  const chs={};for(const k in ch)chs[k]=ch[k].t==='atk'?'atk:'+ch[k].v:ch[k].t+(ch[k].auto?'*':'');
+  up['results/'+R.round]={ch:chs,d,hit,m};up.phase='reveal';up.deadline=0;
+  api.update('rooms/'+code,up);
+}
+function startRound(r){const up={phase:'play',round:r,deadline:now()+TURN*1000};api.update('rooms/'+code,up)}
+function finish(){
+  const sorted=ids().map(id=>[id,P()[id].chips]).sort((a,b)=>a[1]-b[1]);const lo=sorted[0][1];const tied=sorted.filter(x=>x[1]===lo).map(x=>x[0]);
+  api.update('rooms/'+code,{phase:'end',loser:tied.length===1?tied[0]:null,tied})}
+function spin(){const t=R.tied||[];const w=t[Math.floor(Math.random()*t.length)];api.update('rooms/'+code,{spin:now(),loser:w})}
+function restart(){const up={phase:'lobby',round:0,moves:null,results:null,loser:null,tied:null,spin:null,deadline:0};ids().forEach(id=>up['players/'+id+'/chips']=START);api.update('rooms/'+code,up)}
+
+/* host loop */
+let autoT=0;
+setInterval(()=>{
+  if(!R||!isHost())return;
+  if(R.phase==='play'){
+    const all=ids().length>0&&ids().every(id=>moves()[id]);
+    if(all){if(!autoT)autoT=Date.now();if(Date.now()-autoT>1200){autoT=0;resolve()}}else autoT=0;
+    if(R.deadline&&now()>R.deadline+800)resolve();
+  }
+  if(R.phase==='play'||R.phase==='reveal'){const b=$('.timer i');if(b&&R.deadline)b.style.width=Math.max(0,(R.deadline-now())/(TURN*1000)*100)+'%'}
+},400);
+setInterval(()=>{if(!R||R.phase!=='play')return;const b=$('.timer i'),s=$('#sec');const left=Math.max(0,Math.ceil((R.deadline-now())/1000));if(b)b.style.width=(left/TURN*100)+'%';if(s)s.textContent=left+'초'},500);
+
+/* ---------- views ---------- */
+function home(){
+  app.innerHTML=`<div class="brand"><small>LAST OPERATION</small><h1>최후의 작전</h1><p>꼴등이 커피 삽니다 ☕</p></div>
+  <div class="card"><div class="lbl">내 이름</div><input id="nm" maxlength="8" placeholder="이름" value="${esc(savedName())}">
+  <button class="btn" id="mk">방 만들기</button></div>
+  <div class="card"><div class="lbl">방 코드로 입장</div><input id="cd" maxlength="4" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.2em">
+  <button class="btn sub" id="go">입장</button></div>
+  ${rulesCard()}`;
+  $('#mk').onclick=async()=>{const n=$('#nm').value.trim();if(!n)return toast('이름을 입력하세요');store.setItem('lastop-name',n);
+    const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];
+    await api.set('rooms/'+c,{host:pid,phase:'lobby',round:0,created:now(),players:{[pid]:{name:n,chips:START,j:now()}}});
+    location.href=link(c)};
+  $('#go').onclick=()=>{const c=$('#cd').value.toUpperCase().trim();if(c.length!==4)return toast('4자리 코드를 입력하세요');location.href=link(c)};
+}
+function rulesCard(){return `<div class="card rules"><div class="lbl">룰</div>
+  매 라운드 셋 중 하나를 몰래 고릅니다.<br>
+  <b>축적</b> +${ACC}칩 · 공격당하면 +${ACC} 없이 <b>${STEAL}칩</b>을 빼앗김<br>
+  <b>방어</b> 변동 없음 · 나를 공격한 사람 <b>각자 −${DEF}</b><br>
+  <b>공격</b> 한 명 지목 · 상대가 방어 안 했으면 <b>${STEAL}칩</b>을 빼앗아 공격자끼리 나눔<br>
+  시작 ${START}칩 · ${ROUNDS}라운드 · <b>마지막 판은 2배</b> · 시간 안에 안 고르면 자동 축적<br>
+  끝났을 때 <b>꼴등이 커피</b> ☕</div>`}
+function joinView(){
+  app.innerHTML=`<div class="brand"><small>ROOM ${esc(code)}</small><h1>최후의 작전</h1><p>당신은 누구십니까?</p></div>
+  <div class="card"><input id="nm" maxlength="8" placeholder="이름" value="${esc(savedName())}"><button class="btn" id="jn">입장</button></div>${rulesCard()}`;
+  $('#jn').onclick=async()=>{const n=$('#nm').value.trim();if(!n)return toast('이름을 입력하세요');
+    if(Object.values(P()).some(p=>p.name===n))return toast('같은 이름이 있어요');
+    store.setItem('lastop-name',n);await api.set('rooms/'+code+'/players/'+pid,{name:n,chips:START,j:now()})};
+}
+function lobby(){
+  const h=isHost();
+  app.innerHTML=`<div class="brand" style="margin-bottom:14px"><small>LAST OPERATION</small><h1>대기실</h1></div>
+  <div class="card"><div class="lbl" style="text-align:center">QR을 찍고 입장해주세요</div><div id="qr"></div><div class="code">${esc(code)}</div><span class="copy" id="cp">링크 복사</span></div>
+  <div class="card"><div class="lbl">플레이어 ${ids().length}명</div><div class="pl">${ids().map(id=>`<span class="chip ${id===pid?'me':''}">${esc(nm(id))}${R.host===id?' 👑':''}</span>`).join('')}</div></div>
+  ${h?`<button class="btn" id="st" ${ids().length<2?'disabled':''}>작전 시작</button>`:`<p class="wait">방장이 시작하면 바로 진행됩니다</p>`}
+  <div class="spacer"></div>${rulesCard()}`;
+  try{new QRCode($('#qr'),{text:link(code),width:400,height:400,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('#qr').style.display='none'}
+  $('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link(code));toast('링크 복사됨')};
+  if(h)$('#st').onclick=()=>{api.update('rooms/'+code,{moves:null,results:null});startRound(0)};
+}
+function header(){const r=R.round,m=mult(r);return `<div class="top"><span class="rd">${m>1?'FINAL ROUND · 2배':'ROUND '+(r+1)+' / '+ROUNDS}</span><span class="me">내 칩 <b>${P()[pid]?P()[pid].chips:0}</b></span></div>`}
+function play(){
+  const mine=moves()[pid];if(!pick&&mine)pick={...mine};const m=mult(R.round);
+  const others=ids().filter(id=>id!==pid);
+  const cnt=ids().filter(id=>moves()[id]).length;
+  app.innerHTML=`${header()}<div class="timer"><i style="width:100%"></i></div>
+  <h2 class="big">작전을 고르세요</h2><p class="desc">남은 시간 <b id="sec">${TURN}초</b> · 고른 건 제출 전까지 바꿀 수 있어요${m>1?' · <b style="color:var(--gold)">이번 판은 모든 변동 2배</b>':''}</p>
+  <div class="acts">
+   <button class="act ${pick&&pick.t==='acc'?'on':''}" data-t="acc"><span class="ic">💰</span><div><b>축적 +${ACC*m}</b><span>공격당하면 ${STEAL*m}칩을 빼앗깁니다</span></div></button>
+   <button class="act ${pick&&pick.t==='def'?'on':''}" data-t="def"><span class="ic">🛡️</span><div><b>방어</b><span>나를 공격한 사람은 각자 −${DEF*m}</span></div></button>
+   <button class="act atk ${pick&&pick.t==='atk'?'on':''}" data-t="atk"><span class="ic">🗡️</span><div><b>공격</b><span>성공하면 ${STEAL*m}칩을 빼앗아 공격자끼리 나눔</span></div></button>
+  </div>
+  ${pick&&pick.t==='atk'?`<div class="tg">${others.map(id=>`<button data-v="${esc(id)}" class="${pick.v===id?'on':''}">${esc(nm(id))}<small>${P()[id].chips}칩</small></button>`).join('')}</div>`:''}
+  <button class="btn ${mine&&pick&&mine.t===pick.t&&mine.v===pick.v?'sub':''}" id="sb" ${!pick||(pick.t==='atk'&&!pick.v)?'disabled':''}>${mine&&pick&&mine.t===pick.t&&mine.v===pick.v?'제출 완료 ✓':'제출'}</button>
+  <p class="subst"><b>${cnt}</b> / ${ids().length}명 제출</p>
+  ${isHost()?`<button class="btn sub hostbar" id="force">지금 공개하기 (미제출은 축적)</button>`:''}`;
+  app.querySelectorAll('.act').forEach(b=>b.onclick=()=>{const t=b.dataset.t;pick=t==='atk'?{t,v:pick&&pick.t==='atk'?pick.v:null}:{t};render()});
+  app.querySelectorAll('.tg button').forEach(b=>b.onclick=()=>{pick={t:'atk',v:b.dataset.v};render()});
+  $('#sb').onclick=()=>{if(!pick)return;const v={t:pick.t};if(pick.v)v.v=pick.v;api.set(`rooms/${code}/moves/${R.round}/${pid}`,v);navigator.vibrate&&navigator.vibrate(20)};
+  if($('#force'))$('#force').onclick=()=>resolve();
+}
+const ACTN={acc:'축적',def:'방어'};
+function reveal(){
+  const res=R.results&&R.results[R.round];if(!res)return;const m=res.m;
+  const ev=[];let k=0;const D=i=>`style="animation-delay:${(i*.55).toFixed(2)}s"`;
+  const atks={};(res.hit||[]).filter(h=>h.a).forEach(h=>{(atks[h.t]=atks[h.t]||[]).push(h)});
+  for(const t in atks){const hs=atks[t],ok=hs[0].ok,as=hs.map(h=>esc(nm(h.a))).join(', ');
+    if(ok){const lost=(res.hit.find(h=>h.lost!=null&&h.t===t)||{}).lost||0;ev.push(`<div class="ev" ${D(k++)}><span class="k s">공격 성공</span><span class="t">${as} → <b>${esc(nm(t))}</b></span>${lost?`<span class="v neg">−${lost}</span>`:`<span class="v" style="color:var(--mut);font-size:13px">털 칩 없음</span>`}</div>`)}
+    else ev.push(`<div class="ev" ${D(k++)}><span class="k f">공격 실패</span><span class="t">${as} → <b>${esc(nm(t))}</b> 🛡️</span><span class="v neg">각자 −${DEF*m}</span></div>`)}
+  const acc=ids().filter(id=>(res.ch[id]||'').startsWith('acc')&&res.d[id]>0);
+  if(acc.length)ev.push(`<div class="ev" ${D(k++)}><span class="k a">축적</span><span class="t">${acc.map(i=>esc(nm(i))).join(', ')}</span><span class="v pos">+${ACC*m}</span></div>`);
+  const dfs=ids().filter(id=>res.ch[id]==='def'&&!atks[id]);
+  if(dfs.length)ev.push(`<div class="ev" ${D(k++)}><span class="k d">헛방어</span><span class="t">${dfs.map(i=>esc(nm(i))).join(', ')}</span><span class="v">0</span></div>`);
+  if(!ev.length)ev.push(`<div class="ev"><span class="t">아무 일도 없었습니다</span></div>`);
+  const last=R.round>=ROUNDS-1;
+  app.innerHTML=`${header()}<h2 class="big">작전 공개</h2><p class="desc">공격 ${Object.values(atks).flat().length}건 · 성공 ${Object.values(atks).filter(h=>h[0].ok).length} · 실패 ${Object.values(atks).filter(h=>!h[0].ok).length}</p>
+  <div class="log">${ev.join('')}</div>
+  <div class="sec" style="opacity:0;animation:in .4s ${(k*.55+.2).toFixed(2)}s forwards">현재 순위</div>
+  <div style="opacity:0;animation:in .4s ${(k*.55+.4).toFixed(2)}s forwards">${rankList(res.d)}</div>
+  ${isHost()?`<button class="btn gold hostbar" id="nx">${last?'최종 결과 보기':'다음 라운드'}</button>`:`<p class="wait">방장이 다음으로 넘깁니다</p>`}`;
+  if($('#nx'))$('#nx').onclick=()=>{pick=null;last?finish():startRound(R.round+1)};
+}
+function rankList(d,loser){
+  const s=ids().slice().sort((a,b)=>P()[b].chips-P()[a].chips);const lo=Math.min(...s.map(i=>P()[i].chips)),hi=Math.max(...s.map(i=>P()[i].chips));
+  let rk=0,prev=null;
+  return `<div class="rank">${s.map((id,i)=>{const c=P()[id].chips;if(c!==prev){rk=i+1;prev=c}const dv=d?d[id]||0:null;
+    return `<div class="rk ${id===pid?'me':''} ${(loser?id===loser:c===lo&&lo!==hi)?'last':''} ${c===hi?'first':''}"><span class="n">${rk}</span><span class="nm">${esc(nm(id))}${id===pid?' (나)':''}</span>${dv!==null?`<span class="dl ${dv>0?'pos':dv<0?'neg':''}">${dv>0?'+':''}${dv||''}</span>`:''}<span class="c">${c}</span></div>`}).join('')}</div>`}
+function end(){
+  const tied=R.tied||[];const L=R.loser;
+  if(!L&&tied.length>1){
+    app.innerHTML=`<div class="brand"><small>GAME OVER</small><h1>공동 꼴등!</h1><p>${tied.map(i=>esc(nm(i))).join(' · ')} 중 한 명이 삽니다</p></div>
+    <div class="roul" id="rl">?</div>${rankList()}
+    ${isHost()?`<button class="btn" id="sp">룰렛 돌리기</button>`:`<p class="wait">방장이 룰렛을 돌립니다</p>`}`;
+    if($('#sp'))$('#sp').onclick=spin;return}
+  const doShow=()=>{
+    app.innerHTML=`<div class="brand" style="margin-bottom:16px"><small>GAME OVER</small><h1>최종 결과</h1></div>
+    <div class="coffee"><div class="cup">☕</div><h2>${esc(nm(L))}</h2><p>${L===pid?'커피 잘 마시겠습니다 🙏':'님이 커피 쏩니다!'}</p></div>
+    ${rankList(null,L)}
+    ${isHost()?`<button class="btn sub hostbar" id="rs">한 판 더</button>`:''}`;
+    if($('#rs'))$('#rs').onclick=restart;};
+  if(tied.length>1&&R.spin&&now()-R.spin<3500){
+    app.innerHTML=`<div class="brand"><small>GAME OVER</small><h1>룰렛</h1></div><div class="roul" id="rl"></div>`;
+    let i=0;clearInterval(roulT);roulT=setInterval(()=>{const e=$('#rl');if(!e)return clearInterval(roulT);e.textContent=nm(tied[i++%tied.length])},90);
+    setTimeout(()=>{clearInterval(roulT);doShow()},Math.max(300,3500-(now()-R.spin)));return}
+  doShow();
+}
+let lastKey='';
+function render(){
+  if(!code)return home();
+  if(R===undefined)return;
+  if(!R){app.innerHTML=`<div class="brand"><small>ROOM ${esc(code)}</small><h1>방이 없어요</h1><p>코드를 확인해주세요</p></div><button class="btn sub" onclick="location.href=location.pathname${MOCK?"+'?mock'":''}">처음으로</button>`;return}
+  if(!P()[pid]){if(R.phase==='lobby')return joinView();app.innerHTML=`<div class="brand"><small>ROOM ${esc(code)}</small><h1>이미 진행 중</h1><p>다음 판에 참여해주세요</p></div>`;return}
+  if(R.phase==='lobby'){pick=null;return lobby()}
+  if(R.phase==='play')return play();
+  if(R.phase==='reveal')return reveal();
+  if(R.phase==='end')return end();
+}
+if(code){R=undefined;api.sub('rooms/'+code,v=>{
+  const key=JSON.stringify([v&&v.phase,v&&v.round,v&&v.results&&v.round!=null&&!!(v.results||{})[v.round],v&&v.loser,v&&v.spin,v&&v.tied]);
+  const prevPhase=R&&R.phase,prevRound=R&&R.round;R=v;
+  if(v&&(v.phase!==prevPhase||v.round!==prevRound))pick=null;
+  // reveal/end 애니메이션은 핵심 상태가 바뀔 때만 다시 그림
+  if(v&&(v.phase==='reveal'||v.phase==='end')&&key===lastKey)return;
+  lastKey=key;render()})}
+else render();
+</script>
+</body></html>
