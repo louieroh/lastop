@@ -11,6 +11,7 @@
 :root{color-scheme:dark;--bg:#080504;--bg2:#120c08;--ln:#3e2f1d;--ln2:#5e4f33;--ink:#f6f0e4;--mu:#c9bfae;--mu2:#9a8f7c;--ac:#d9b56a;--ac2:#f3dfa6;--red:#ff7a6a;--gold:linear-gradient(180deg,#fbeec4 0%,#e2c27e 45%,#b48a42 100%);--serif:"Noto Serif KR",serif;--num:"Noto Serif","Bodoni Moda","Noto Serif KR",serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+button{touch-action:manipulation}
 body{touch-action:pan-x pan-y}
 body{margin:0;min-height:100dvh;word-break:keep-all;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .85 0 0 0 0 .65 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23d9b56a'%3E%3Cpath d='M60 0L120 60L60 120L0 60Z' stroke-width='.6'/%3E%3Cpath d='M60 8L112 60L60 112L8 60Z' stroke-width='.3'/%3E%3Cpath d='M60 44C64 52 68 56 76 60C68 64 64 68 60 76C56 68 52 64 44 60C52 56 56 52 60 44Z' stroke-width='.55'/%3E%3Ccircle cx='60' cy='60' r='13' stroke-width='.3' stroke-dasharray='1 2.5'/%3E%3C/g%3E%3Cg fill='%23d9b56a'%3E%3Ccircle cx='60' cy='60' r='1.4'/%3E%3Ccircle cx='60' cy='0' r='1.3'/%3E%3Ccircle cx='0' cy='60' r='1.3'/%3E%3Ccircle cx='120' cy='60' r='1.3'/%3E%3Ccircle cx='60' cy='120' r='1.3'/%3E%3C/g%3E%3C/svg%3E");background-size:220px 220px,120px 120px;opacity:.08;mix-blend-mode:screen;filter:blur(.9px);-webkit-mask:radial-gradient(120% 95% at 50% 35%,#000 35%,transparent 100%);mask:radial-gradient(120% 95% at 50% 35%,#000 35%,transparent 100%)}
@@ -366,7 +367,7 @@ const PICKNM={1:'전시우',2:'이윤석',3:'이수연',4:'이나리',5:'오정�
 const qs=new URLSearchParams(location.search), MOCK=qs.has('mock');
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
-let lastTouch=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTouch<300&&!e.target.closest('input'))e.preventDefault();lastTouch=t},{passive:false});
+
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let off=0;const now=()=>Date.now()+off;
@@ -651,20 +652,23 @@ function joinView(){
   <button class="lnk" id="bk">← 방 목록</button>`;
   app.querySelectorAll('.faces button').forEach(b=>b.onclick=()=>join(+b.dataset.k));$('#bk').onclick=leave;
 }
+function lobbyPlayers(){const on=online(),L=ids().filter(id=>on[id]||isBot(id));
+  return {L,html:`<p class="sec">PLAYERS · ${L.length} / ${MAXP}</p><div class="box"><div class="pl">${L.map(id=>isBot(id)?`<button class="pp bot" data-b="${esc(id)}">${av(id)}<span>${esc(nm(id))}</span><em>BOT · 빼기</em></button>`:`<div class="pp ${id===pid?'me':''}">${av(id)}<span>${esc(nm(id))}</span></div>`).join('')}</div></div>`}}
+function bindBots(){app.querySelectorAll('.pp.bot').forEach(b=>b.onclick=()=>{const id=b.dataset.b,p=P()[id];if(p)api.update('rooms/'+code,{['players/'+id]:null,['picks/'+p.pk]:null})})}
 function lobby(){
-  const h=isHost(),on=online(),L=ids().filter(id=>on[id]||isBot(id));
-  app.innerHTML=`${hero(esc(roomName(R)))}
-  <p class="sec">PLAYERS · ${L.length} / ${MAXP}</p><div class="box"><div class="pl">${L.map(id=>isBot(id)?`<button class="pp bot" data-b="${esc(id)}">${av(id)}<span>${esc(nm(id))}</span><em>BOT · 빼기</em></button>`:`<div class="pp ${id===pid?'me':''}">${av(id)}<span>${esc(nm(id))}</span></div>`).join('')}</div></div>
+  const lp=lobbyPlayers(),ab=$('#ab'),box=$('#lpl');
+  if(box&&ab&&$('#rdy')){const sb=$('.hero .sub');if(sb)sb.textContent=roomName(R);if(box.dataset.h!==lp.html){box.innerHTML=lp.html;box.dataset.h=lp.html;bindBots()}ab.disabled=ids().length>=MAXP;updRdy();return}
+  app.innerHTML=`${hero(esc(roomName(R)))}<div id="lpl"></div>
   <div class="share">${navigator.share?'<button id="sh">초대 링크 공유</button>':''}<button id="cp">링크 복사</button><button id="ab" ${ids().length>=MAXP?'disabled':''}>＋ 봇 추가</button></div>
   <div id="rdy" class="fbar" data-l="준비 완료">${rdyBox('준비 완료')}</div>
   <button class="lnk" id="bk">← 방 목록</button>${rules()}`;
+  const box2=$('#lpl');box2.innerHTML=lp.html;box2.dataset.h=lp.html;bindBots();
   $('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link(code));toast('링크를 복사했습니다')};
   if($('#sh'))$('#sh').onclick=()=>navigator.share({title:GM().t,url:link(code)}).catch(()=>{});
-  $('#bk').onclick=leave;
-  $('#ab').onclick=addBot;app.querySelectorAll('.pp.bot').forEach(b=>b.onclick=()=>{const id=b.dataset.b,p=P()[id];if(p)api.update('rooms/'+code,{['players/'+id]:null,['picks/'+p.pk]:null})});
-  bindRdy();
+  $('#bk').onclick=leave;$('#ab').onclick=addBot;bindRdy();
 }
-async function addBot(){const taken=new Set(Object.values(P()).map(p=>p.pk)),free=[1,2,3,4,5,6,7,8,9,10,11,12].filter(k=>!taken.has(k));if(!free.length||ids().length>=MAXP)return toast('자리가 없습니다');
+let botBusy=false;
+async function addBot(){if(botBusy)return;botBusy=true;setTimeout(()=>botBusy=false,350);const taken=new Set(Object.values(P()).map(p=>p.pk)),free=[1,2,3,4,5,6,7,8,9,10,11,12].filter(k=>!taken.has(k));if(!free.length||ids().length>=MAXP)return toast('자리가 없습니다');
   const pk=free[Math.floor(Math.random()*free.length)],id='bot'+Math.random().toString(36).slice(2,7);
   if(await api.claim(`rooms/${code}/picks/${pk}`,id))api.set(`rooms/${code}/players/${id}`,{pk,j:now(),bot:true,...initP()})}
 const botPlan={};
