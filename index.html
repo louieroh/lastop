@@ -540,7 +540,7 @@ function playBomb(){
   <div class="bq"><div class="bqk"><span>폭발 시각</span><b>??초</b></div><p>${BOMB_MIN}~${BOMB_MAX}초 사이 무작위 · <b>아무도 모릅니다</b></p></div>
   ${pl().includes(pid)?`<button class="cta bomb-esc ${mine?'done':''}" id="esc" ${mine||now()<t0?'disabled':''}>${mine?`탈출 성공 · ${Math.floor((mine.t-t0)/1000)}칩`:'탈출'}</button>`:'<p class="wait">동점자 결정전을 관전 중입니다</p>'}
   <p class="desc" style="text-align:center;margin-top:10px">버틸수록 칩이 쌓입니다 · 터질 때 안에 있으면 <b>0칩</b> · 마지막 탈출자 <b>+${BOMB_BONUS}</b></p>
-  <p class="sec">ESCAPED · ${esc_.length}</p><div class="bl">${esc_.map(id=>`<div class="be">${av(id)}<span>${esc(nm(id))}</span><b>${Math.floor((mv[id].t-t0)/1000)}</b></div>`).join('')||'<p class="empty" style="padding:10px 0">아직 아무도 탈출하지 않았다</p>'}</div>
+  <p class="sec">ESCAPED · ${esc_.length}</p><div class="bl">${esc_.map(id=>`<div class="be">${av(id)}<span>${esc(nm(id))}</span><b>${Math.floor((mv[id].t-t0)/1000)}</b></div>`).join('')||'<p class="empty" style="flex:1 1 100%;padding:12px 16px">아직 없음</p>'}</div>
   <p class="sec">INSIDE · ${inside.length}</p><div class="pl">${inside.map(id=>`<div class="pp">${av(id)}<span>${esc(nm(id))}</span></div>`).join('')}</div>`;
   if($('#esc'))$('#esc').onclick=()=>{const t=now();if(moves()[pid]||t<t0||t>=dec(R.bx))return;api.set(`rooms/${code}/moves/${R.round}/${pid}`,{t});sEsc();navigator.vibrate&&navigator.vibrate(30)};
   bombTick()}
