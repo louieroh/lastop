@@ -227,6 +227,23 @@ body:has(.fbar) #app{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .bv.boom .vr1{stroke:#ff7a6a;fill:#2a0f0c}.bv.boom .vault{animation:vboom .6s ease both}
 @keyframes vboom{0%{transform:scale(1)}30%{transform:scale(1.08)}100%{transform:scale(1)}}
 .bv.boom .vault::after{content:"";position:absolute;inset:-30%;border-radius:50%;background:radial-gradient(circle,#ff6a4d88,transparent 65%);animation:capf .3s ease both}
+.bv.live .vault{animation:hb var(--hb,1s) ease-in-out infinite}
+@keyframes hb{0%,100%{transform:scale(1)}12%{transform:scale(1.045)}24%{transform:scale(1)}36%{transform:scale(1.025)}}
+.bv.live .vr1{stroke:color-mix(in srgb,#d9b56a calc(100% - var(--dread,0)*100%),#ff5a4a)}
+.bv.live .vault::before{content:"";position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(circle,transparent 55%,rgba(255,70,50,calc(var(--dread,0)*.9)) 72%,transparent 80%);animation:hbg var(--hb,1s) ease-in-out infinite}
+@keyframes hbg{0%,100%{opacity:.5}15%{opacity:1}}
+.bnum.pop{animation:npop .35s cubic-bezier(.2,1.6,.4,1)}@keyframes npop{0%{transform:scale(1.35);color:#fff}100%{transform:scale(1)}}
+body::before{transition:none}
+.dread{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at 50% 40%,transparent 45%,rgba(150,15,8,.85) 100%);opacity:var(--dread,0);transition:opacity .4s}
+.boomfx{position:fixed;inset:0;z-index:30;pointer-events:none;display:grid;place-items:center;background:radial-gradient(circle,rgba(255,170,90,.9),rgba(200,30,20,.6) 35%,rgba(0,0,0,0) 75%);animation:bfx 1.8s ease-out forwards}
+@keyframes bfx{0%{opacity:1}12%{opacity:1}100%{opacity:0}}
+.boomfx b{font-family:var(--serif);font-size:min(28vw,140px);color:#fff4e0;text-shadow:0 0 30px #ff6a3d,0 0 80px #ff3d1f;animation:bbx 1.2s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes bbx{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+.boomfx i{position:absolute;left:50%;top:42%;width:10px;height:10px;border-radius:2px;background:#ffb070;box-shadow:0 0 10px #ff6a3d;transform:rotate(var(--r)) translateY(0);animation:deb var(--d) ease-out forwards}
+@keyframes deb{to{transform:rotate(var(--r)) translateY(calc(var(--l)*-1)) scale(.3);opacity:0}}
+.escb{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);z-index:25;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;background:#120c08f2;border:1px solid var(--ac);box-shadow:0 10px 30px #000c;transform:translateX(-50%);animation:escb 2.2s ease both;white-space:nowrap}
+.escb .av{width:34px;height:34px}.escb span{font-size:15px}.escb b{color:var(--ac2)}.escb em{font-style:normal;font-family:var(--num);font-weight:700;color:var(--ac2);font-size:20px}
+@keyframes escb{0%{opacity:0;transform:translate(-50%,-20px)}10%{opacity:1;transform:translate(-50%,0)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
 .bq{display:grid;justify-items:center;gap:4px;margin:2px 0 14px;text-align:center}
 .bqk{display:flex;align-items:center;gap:10px;padding:6px 14px;border:1px dashed #8a3a33;background:#1a0b09}
 .bqk span{font-size:12px;letter-spacing:.24em;color:var(--red);font-weight:700}
@@ -269,7 +286,7 @@ const FIREBASE_CONFIG = {
 };
 const MAXP=12,DEFMAX=3,START=10, ROUNDS=5, ACC=4, STEAL=6, DEF=2, TURN=40, ROOM_TTL=6*3600e3;
 const OPS={st:1.2,ar:1.7,out:2.4,acc:2.2};
-const UQ_CARDS=8,UQ_TURN=30,BOMB_MIN=5,BOMB_MAX=25;
+const UQ_CARDS=8,UQ_TURN=30,BOMB_MIN=5,BOMB_MAX=25,BOMB_BONUS=10;
 const GAMES={op:{t:'최후의 작전',en:'LAST OPERATION',tag:'읽고, 속이고, 빼앗아라',rounds:5,unit:'칩',me:'내 칩',low:true,desc:'축적·방어·공격 중 하나를 몰래 고르는 심리전'},
   uniq:{t:'최저 유일수',en:'LOWEST UNIQUE',tag:'남과 겹치지 마라',rounds:5,unit:'점',me:'내 점수',low:true,desc:'숫자 카드 1~8을 한 장씩 내고, 겹치지 않은 가장 작은 수가 이긴다'},
   bomb:{t:'폭탄 금고',en:'BOMB VAULT',tag:'언제 빠질 것인가',rounds:3,unit:'칩',me:'내 칩',low:true,desc:'1초에 1칩씩 쌓이는 금고. 언제 터질지는 아무도 모른다. 터지기 전에 단 한 번 탈출한다'}};
@@ -398,26 +415,48 @@ let bombDone='';
 function resolveBomb(){const key=code+R.round+(R.t0||0);if(bombDone===key)return;bombDone=key;
   const mv=moves(),t0=R.t0,bm=dec(R.bx),ch={},d={},up={};let last=null,lt=-1;
   pl().forEach(id=>{const t=mv[id]&&mv[id].t;if(t&&t<bm&&t>=t0){ch[id]=t;if(t>lt){lt=t;last=id}}else ch[id]=0});
-  pl().forEach(id=>{const t=ch[id];let v=t?Math.floor((t-t0)/1000):0;if(id===last&&v>0)v*=2;d[id]=v;up['players/'+id+'/chips']=(P()[id].chips||0)+v});
+  pl().forEach(id=>{const t=ch[id];let v=t?Math.floor((t-t0)/1000):0;if(id===last&&t)v+=BOMB_BONUS;d[id]=v;up['players/'+id+'/chips']=(P()[id].chips||0)+v});
   up['results/'+R.round]={ch,d,last,t0,bm,m:1};up.phase='reveal';api.update('rooms/'+code,up)}
 setInterval(()=>{if(!R||R.phase!=='play'||GK()!=='bomb')return;bombTick();
   if(!isHost())return;const bm=dec(R.bx),mv=moves(),all=pl().length&&pl().every(id=>mv[id]&&mv[id].t);
   if(now()>bm+1800||(all&&now()>Math.max(...pl().map(id=>mv[id].t))+1500))resolveBomb()},100);
-function bombTick(){const c=$('#bc');if(!c)return;const t0=R.t0,bm=dec(R.bx),t=now(),mine=moves()[pid];
-  const v=$('.bv'),u=$('.vin small');if(t<t0){c.textContent=Math.ceil((t0-t)/1000);c.className='bcd';if(u)u.textContent='곧 열립니다';const q=$('.bqk b');if(q)q.textContent='??초';if(v)v.className='bv wait';return}if(u)u.textContent=t>=bm?'':'칩';
-  if(t>=bm){c.textContent='BOOM';c.className='bboom';const q=$('.bqk b');if(q)q.textContent=((bm-t0)/1000).toFixed(1)+'초';if(v&&!v.classList.contains('boom')){v.className='bv boom';navigator.vibrate&&navigator.vibrate([80,40,160]);const b=$('#esc');if(b&&!mine){b.disabled=true;b.textContent='폭발 · 0칩'}}return}
-  c.className='bnum';c.textContent=Math.floor((t-t0)/1000);if(v&&!v.classList.contains('live'))v.className='bv live';
+/* ---- bomb tension fx ---- */
+let AC=null;const acx=()=>{try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC};
+addEventListener('pointerdown',acx,{passive:true});
+function tone(f,d,v,type){const a=acx();if(!a||a.state!=='running')return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+const sTick=(hi)=>tone(hi?1760:1320,.05,.12,'square'),sBeat=()=>{tone(62,.18,.5);setTimeout(()=>tone(55,.16,.35),140)};
+function sBoom(){const a=acx();if(!a||a.state!=='running')return;const n=a.sampleRate*1.4,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.4);
+  const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=b;f.type='lowpass';f.frequency.value=700;g.gain.value=.9;src.connect(f).connect(g).connect(a.destination);src.start();tone(48,.9,.7)}
+const sEsc=()=>{tone(660,.12,.1,'triangle');setTimeout(()=>tone(990,.14,.08,'triangle'),70)};
+const fx={k:'',sec:-1,half:-1,boom:false,cd:-1,seen:new Set()};
+function fxKey(){return code+':'+(R.g||0)+':'+R.round+':'+R.t0}
+function boomFx(){const o=document.createElement('div');o.className='boomfx';o.innerHTML=Array.from({length:18},(_,i)=>`<i style="--r:${i*20}deg;--d:${(.5+Math.random()*.5).toFixed(2)}s;--l:${(30+Math.random()*25).toFixed(0)}vmin"></i>`).join('')+'<b>BOOM</b>';document.body.appendChild(o);setTimeout(()=>o.remove(),1900)}
+function escBanner(id,sec){const d=document.createElement('div');d.className='escb';d.innerHTML=`${av(id)}<span><b>${esc(nm(id))}</b> 탈출</span><em>${sec}칩</em>`;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function bombTick(){const c=$('#bc');if(!c)return;const t0=R.t0,bm=dec(R.bx),t=now(),mine=moves()[pid],k=fxKey();
+  if(fx.k!==k){fx.k=k;fx.sec=-1;fx.half=-1;fx.boom=false;fx.cd=-1;fx.seen=new Set(pl().filter(id=>moves()[id]))}
+  const v=$('.bv'),u=$('.vin small'),q=$('.bqk b'),root=document.documentElement;
+  if(t<t0){const n=Math.ceil((t0-t)/1000);c.textContent=n;c.className='bcd';if(u)u.textContent='곧 열립니다';if(q)q.textContent='??초';if(v)v.className='bv wait';if(n!==fx.cd){fx.cd=n;if(n<=3)tone(880,.09,.12,'square')}root.style.setProperty('--dread',0);return}
+  if(t>=bm){c.textContent='BOOM';c.className='bboom';if(u)u.textContent='';if(q)q.textContent=((bm-t0)/1000).toFixed(1)+'초';if(v)v.className='bv boom';root.style.setProperty('--dread',0);
+    const b=$('#esc');if(b&&!mine){b.disabled=true;b.textContent='폭발 · 0칩'}
+    if(!fx.boom){fx.boom=true;if(t-bm<1500){boomFx();sBoom();navigator.vibrate&&navigator.vibrate([120,60,260])}}return}
+  const e=(t-t0)/1000,sec=Math.floor(e);if(u)u.textContent='칩';
+  if(c.textContent!==String(sec)){c.textContent=sec;c.className='bnum';void c.offsetWidth;c.className='bnum pop'}
+  if(v){if(!v.classList.contains('live'))v.className='bv live';v.style.setProperty('--hb',Math.max(.34,1.1-e*.04).toFixed(2)+'s')}
+  root.style.setProperty('--dread',Math.min(.75,e*.035).toFixed(3));
+  if(sec!==fx.sec){fx.sec=sec;sTick(false);if(sec%2===0)sBeat();if(sec>=8&&navigator.vibrate)navigator.vibrate(18)}
+  const hs=Math.floor(e*2);if(e>=12&&hs!==fx.half&&hs%2===1){fx.half=hs;sTick(true)}
+  const mv=moves();pl().forEach(id=>{if(mv[id]&&mv[id].t&&!fx.seen.has(id)){fx.seen.add(id);if(id!==pid){escBanner(id,Math.floor((mv[id].t-t0)/1000));sEsc()}}});
   const b=$('#esc');if(b&&!mine&&b.disabled){b.disabled=false}}
 function playBomb(){
   const mv=moves(),mine=mv[pid],t0=R.t0,esc_=pl().filter(id=>mv[id]&&mv[id].t).sort((a,b)=>mv[a].t-mv[b].t),inside=pl().filter(id=>!(mv[id]&&mv[id].t));
-  app.innerHTML=`${topbar()}${header()}${exBanner()}
+  app.innerHTML=`<div class="dread"></div>${topbar()}${header()}${exBanner()}
   <div class="bv wait"><div class="vault"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" class="vr1"/><circle cx="100" cy="100" r="74" class="vr2"/>${Array.from({length:12},(_,i)=>`<line x1="100" y1="14" x2="100" y2="26" transform="rotate(${i*30} 100 100)" class="vt"/>`).join('')}</svg><div class="vin"><b id="bc" class="bcd">3</b><small>칩</small></div></div></div>
   <div class="bq"><div class="bqk"><span>폭발 시각</span><b>??초</b></div><p>${BOMB_MIN}~${BOMB_MAX}초 사이 무작위 · <b>아무도 모릅니다</b></p></div>
   ${pl().includes(pid)?`<button class="cta bomb-esc ${mine?'done':''}" id="esc" ${mine||now()<t0?'disabled':''}>${mine?`탈출 성공 · ${Math.floor((mine.t-t0)/1000)}칩`:'탈출'}</button>`:'<p class="wait">동점자 결정전을 관전 중입니다</p>'}
-  <p class="desc" style="text-align:center;margin-top:10px">버틸수록 칩이 쌓입니다 · 터질 때 안에 있으면 <b>0칩</b> · 마지막 탈출자는 <b>2배</b></p>
+  <p class="desc" style="text-align:center;margin-top:10px">버틸수록 칩이 쌓입니다 · 터질 때 안에 있으면 <b>0칩</b> · 마지막 탈출자 <b>+${BOMB_BONUS}</b></p>
   <p class="sec">ESCAPED · ${esc_.length}</p><div class="bl">${esc_.map(id=>`<div class="be">${av(id)}<span>${esc(nm(id))}</span><b>${Math.floor((mv[id].t-t0)/1000)}</b></div>`).join('')||'<p class="empty" style="padding:10px 0">아직 아무도 탈출하지 않았다</p>'}</div>
   <p class="sec">INSIDE · ${inside.length}</p><div class="pl">${inside.map(id=>`<div class="pp">${av(id)}<span>${esc(nm(id))}</span></div>`).join('')}</div>`;
-  if($('#esc'))$('#esc').onclick=()=>{const t=now();if(moves()[pid]||t<t0||t>=dec(R.bx))return;api.set(`rooms/${code}/moves/${R.round}/${pid}`,{t});navigator.vibrate&&navigator.vibrate(30)};
+  if($('#esc'))$('#esc').onclick=()=>{const t=now();if(moves()[pid]||t<t0||t>=dec(R.bx))return;api.set(`rooms/${code}/moves/${R.round}/${pid}`,{t});sEsc();navigator.vibrate&&navigator.vibrate(30)};
   bombTick()}
 function playUniq(){
   const mine=moves()[pid],L=leftCards(pid),cnt=pl().filter(id=>moves()[id]).length;if(!pick&&mine)pick={n:mine.n};
@@ -440,7 +479,7 @@ function uniqMap(r){
 function bombMap(r){
   const L=pl().slice().sort((a,b)=>(r.ch[a]||9e15)-(r.ch[b]||9e15)),bs=(r.bm-r.t0)/1000,mx=Math.max(bs,1)+1;let i=0;
   const at=id=>.4+(i++)*.35;
-  const rows=L.map(id=>{const t=r.ch[id],s=t?(t-r.t0)/1000:null,a=at(id);return `<div class="br ${t?'':'dead'} ${id===r.last?'lastx':''} ${id===pid?'me':''}" style="--a:${a.toFixed(2)}s">${av(id)}<span class="nm">${esc(nm(id))}</span><span class="tm">${t?s.toFixed(1)+'초':'폭발'}</span><b class="${t?'p':'m'}">${t?'+'+r.d[id]:'0'}</b>${id===r.last&&t?'<em>×2</em>':''}</div>`}).join('');
+  const rows=L.map(id=>{const t=r.ch[id],s=t?(t-r.t0)/1000:null,a=at(id);return `<div class="br ${t?'':'dead'} ${id===r.last?'lastx':''} ${id===pid?'me':''}" style="--a:${a.toFixed(2)}s">${av(id)}<span class="nm">${esc(nm(id))}</span><span class="tm">${t?s.toFixed(1)+'초':'폭발'}</span><b class="${t?'p':'m'}">${t?'+'+r.d[id]:'0'}</b>${id===r.last&&t?`<em>막차 +${BOMB_BONUS}</em>`:''}</div>`}).join('');
   const T=.4+L.length*.35+.6;
   let px=-99,lane=0;const marks=L.filter(id=>r.ch[id]).map(id=>{const x=(r.ch[id]-r.t0)/1000/mx*100;lane=x-px<9?(lane+1)%3:0;px=x;return `<span class="bm" style="left:${x.toFixed(1)}%;top:${10-lane*24}px;--h:${8+lane*24}px">${av(id)}</span>`}).join('');
   return{html:`<div class="btl"><div class="btr"><i style="width:${(bs/mx*100).toFixed(1)}%"></i></div>${marks}<span class="bbm" style="left:${(bs/mx*100).toFixed(1)}%">💥<small>${bs.toFixed(1)}초</small></span></div><div class="brs">${rows}</div>`,end:T}}
@@ -465,7 +504,7 @@ const rulesBomb=()=>`<p class="sec">RULES</p><div class="box rules">
   <div class="r"><span>금고</span><span>시작하면 금고에 <b>1초에 1칩</b>씩 쌓인다</span></div>
   <div class="r"><span>탈출</span><span>라운드마다 <b>단 한 번</b> 탈출 · 그 순간의 칩을 챙긴다</span></div>
   <div class="r"><span>폭발</span><span>폭발 시각은 <b>${BOMB_MIN}~${BOMB_MAX}초 사이에서 매 라운드 무작위</b>로 정해지고 <b>아무도 모른다</b> · 터질 때 안에 있던 사람은 <b>0칩</b></span></div>
-  <div class="r"><span>보너스</span><span>터지기 전 <b>마지막으로 탈출한 사람은 2배</b></span></div>
+  <div class="r"><span>보너스</span><span>터지기 전 <b>마지막으로 탈출한 사람 +${BOMB_BONUS}칩</b></span></div>
   <div class="r"><span>${GAMES.bomb.rounds}라운드</span><span>최대 ${MAXP}명 · 합계 <b>칩이 가장 적은 사람</b>이 커피를 산다</span></div></div>`;
 const rules=()=>GK()==='uniq'?rulesUniq():GK()==='bomb'?rulesBomb():rulesOp();
 const roomName=r=>{const h=r.players&&r.players[r.host];return okPk(h)?`${PICKNM[h.pk]}의 작전실`:'새 작전실'};
