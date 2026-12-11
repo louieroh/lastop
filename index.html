@@ -58,6 +58,11 @@ input::placeholder{color:var(--mu2)}
 .faces button{display:grid;justify-items:center;gap:6px;padding:10px 4px 8px;border:1px solid var(--ln);background:#0d0906;font-size:14px;font-weight:700;position:relative}
 .faces .av{width:64px;height:64px}
 .faces button:disabled{opacity:.3}
+.faces button.sel{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
+.mebar{display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid var(--ac);background:linear-gradient(90deg,#2a1f0f,#0d0906)}
+.mebar .av{width:48px;height:48px}.mebar .av img{filter:none}
+.mebar>span:not(.av){flex:1;display:grid;line-height:1.3}.mebar small{font-size:11px;letter-spacing:.2em;color:var(--ac)}.mebar b{font-family:var(--serif);font-size:20px}
+.mebar button{font-size:13px;color:var(--mu);border:1px solid var(--ln2);padding:6px 14px;min-height:34px}
 .faces em{position:absolute;top:6px;right:6px;font-style:normal;font-size:10px;color:var(--mu2);letter-spacing:.06em}
 .share{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .av{overflow:hidden;display:inline-grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2a2118,#120c08);border:1px solid var(--ln2);color:var(--ac2);font-family:var(--serif);font-weight:700;flex:none;position:relative}
@@ -214,7 +219,8 @@ let code=(qs.get('r')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4), R=nul
 const link=c=>location.origin+location.pathname+'?r='+c+(MOCK?'&mock':'');
 const home=()=>location.origin+location.pathname+(MOCK?'?mock':'');
 const P=()=>R&&R.players||{};
-const ids=()=>Object.keys(P()).sort((a,b)=>(P()[a].j||0)-(P()[b].j||0));
+const okPk=p=>p&&p.pk>=1&&p.pk<=12;
+const ids=()=>Object.keys(P()).filter(k=>okPk(P()[k])).sort((a,b)=>(P()[a].j||0)-(P()[b].j||0));
 const nm=id=>P()[id]?PICKNM[P()[id].pk]||'?':'?';
 const face=pk=>`<span class="av"><img alt="" src="${FACES[pk]||''}"></span>`;
 const av=id=>face(P()[id]&&P()[id].pk);
@@ -285,19 +291,27 @@ const rules=()=>`<p class="sec">RULES</p><div class="box rules">
   <div class="r"><span>${ROUNDS}라운드</span><span>최대 ${MAXP}명 · 시작 ${START}칩 · <b>마지막 판은 모두 2배</b> · ${TURN}초 안에 안 고르면 축적</span></div>
   <div class="r"><span>진행</span><span>방장 없이 <b>모두가 준비/다음</b>을 누르면 넘어간다</span></div>
   <div class="r"><span>벌칙</span><span>최종 <b>꼴등이 커피</b>를 산다</span></div></div>`;
-const roomName=r=>{const h=r.players&&r.players[r.host];return h?`${PICKNM[h.pk]}의 작전실`:'새 작전실'};
+const roomName=r=>{const h=r.players&&r.players[r.host];return okPk(h)?`${PICKNM[h.pk]}의 작전실`:'새 작전실'};
 let gcAt=0;
 function gc(){if(!ROOMS||Date.now()-gcAt<4000)return;gcAt=Date.now();
   for(const [c,r] of Object.entries(ROOMS)){if(!r)continue;const on=Object.keys(r.online||{}).length,age=now()-(r.created||0);
-    if(age>ROOM_TTL||(!on&&age>60e3)||(r.phase==='end'&&!on))api.set('rooms/'+c,null)}}
+    if(age>ROOM_TTL||(!on&&age>60e3)||(r.phase==='end'&&!on)||Object.values(r.players||{}).some(p=>!okPk(p)))api.set('rooms/'+c,null)}}
 function roomsHTML(){const list=Object.entries(ROOMS||{}).filter(([c,r])=>r&&r.phase!=='end'&&Object.keys(r.online||{}).length&&now()-(r.created||0)<ROOM_TTL).sort((a,b)=>(b[1].created||0)-(a[1].created||0));
-  return ROOMS===null?'<p class="empty">불러오는 중…</p>':list.length?list.map(([c,r])=>{const n=Object.keys(r.players||{}).length,full=n>=MAXP,st=r.phase==='lobby'?(full?'만석':'입장'):'진행 중';
+  return ROOMS===null?'<p class="empty">불러오는 중…</p>':list.length?list.map(([c,r])=>{const n=Object.values(r.players||{}).filter(okPk).length,full=n>=MAXP,st=r.phase==='lobby'?(full?'만석':'입장'):'진행 중';
     return `<button class="room" data-c="${esc(c)}"><span class="rn"><b>${esc(roomName(r))}</b><span>${n}명${r.phase!=='lobby'?` · ROUND ${(r.round||0)+1}/${ROUNDS}`:''}</span></span><span class="st ${r.phase==='lobby'&&!full?'':'on'}">${st}</span></button>`}).join(''):'<p class="empty">열린 작전실이 없습니다. 새로 만들어주세요.</p>'}
 function bindRooms(){app.querySelectorAll('.room').forEach(b=>b.onclick=()=>location.href=link(b.dataset.c))}
+let choosing=false;
+function picker(){
+  app.innerHTML=hero('읽고, 속이고, 빼앗아라')+`<p class="kick" style="margin:2px 0 14px">당신은 누구십니까?</p>
+  <div class="faces">${[12,11,10,9,8,7,6,5,4,3,2,1].map(k=>`<button data-k="${k}" class="${myPick()===k?'sel':''}">${face(k)}<span>${PICKNM[k]}</span></button>`).join('')}</div>`;
+  app.querySelectorAll('.faces button').forEach(b=>b.onclick=()=>{store.setItem('lastop-pick',b.dataset.k);choosing=false;lobbyList()});
+}
 function lobbyList(){gc();
+  if(choosing||!myPick())return picker();
   if($('#rooms')){$('#rooms').innerHTML=roomsHTML();return bindRooms()}
-  app.innerHTML=hero('읽고, 속이고, 빼앗아라')+`<p class="sec">OPEN ROOMS</p><div class="rooms" id="rooms">${roomsHTML()}</div>
+  app.innerHTML=hero('읽고, 속이고, 빼앗아라')+`<div class="mebar">${face(myPick())}<span><small>나는</small><b>${PICKNM[myPick()]}</b></span><button id="chg">변경</button></div><p class="sec">OPEN ROOMS</p><div class="rooms" id="rooms">${roomsHTML()}</div>
   <button class="cta" id="mk">새 작전실 만들기</button>${rules()}`;bindRooms();
+  $('#chg').onclick=()=>{choosing=true;lobbyList()};
   $('#mk').onclick=async()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];
     await api.set('rooms/'+c,{host:pid,phase:'lobby',round:0,created:now()});location.href=link(c)};
 }
