@@ -180,6 +180,7 @@ body:has(.fbar) #app{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 
 /* game chooser */
 .gms{display:grid;gap:10px}
+.bsum{display:flex;justify-content:center;gap:8px 16px;flex-wrap:wrap;margin:-6px 0 16px;font-size:14px;color:var(--mu)}.bsum b{color:var(--ac2)}.bsum span:first-child b{color:var(--red)}
 .bm2{position:relative;width:100%;margin:0}
 .vlt{position:absolute}
 .vlt svg{position:absolute;inset:0;width:100%;height:100%;animation:vrot 14s linear infinite}
@@ -777,7 +778,7 @@ function rankList(d,loser){
 const rankSeen={};const rkKey=()=>code+':'+(R.g||0)+':'+GK()+':'+R.round;
 function reveal(){
   const res=R.results&&R.results[R.round];if(!res)return;const last=R.round>=GR()-1&&!isEx(),g=GK();
-  if(rankSeen[rkKey()])return rankPage(res,last);
+  if(rankSeen[rkKey()]||g==='bomb')return rankPage(res,last);
   const mp=g==='uniq'?uniqMap(res):g==='bomb'?bombMap(res):opMap(res);
   app.innerHTML=`${topbar()}${header()}${g==='uniq'?`<h2 class="h2 gold" style="text-align:center">카드 공개</h2>`:''}${mp.html}
   <div class="fbar"><div class="fin2"><button class="cta" id="seeRk" disabled>순위 보기</button></div></div>`;
@@ -785,7 +786,7 @@ function reveal(){
   const en=()=>{const b=$('#seeRk');if(b)b.disabled=false};clearTimeout(window.__rkT);window.__rkT=setTimeout(en,(mp.end+.3)*1000);
 }
 function rankPage(res,last){const lb=last||isEx()?'최종 결과 보기':'다음 라운드';
-  app.innerHTML=`${topbar()}${header()}<h2 class="h2 gold" style="text-align:center">현재 순위</h2><p class="desc" style="text-align:center">${isEx()?'동점자 결정전 결과':`${R.round+1}라운드까지의 합계`}</p>${rankList(res.d)}
+  app.innerHTML=`${topbar()}${header()}<h2 class="h2 gold" style="text-align:center">현재 순위</h2><p class="desc" style="text-align:center">${isEx()?'동점자 결정전 결과':`${R.round+1}라운드까지의 합계`}</p>${GK()==='bomb'&&res.bm?`<div class="bsum"><span>💥 <b>${((res.bm-res.t0)/1000).toFixed(1)}초</b>에 폭발</span>${res.last&&res.ch[res.last]?`<span>막차 보너스 · <b>${esc(nm(res.last))}</b> +${BOMB_BONUS}</span>`:'<span>탈출자 없음</span>'}</div>`:''}${rankList(res.d)}
   <div id="rdy" class="fbar" data-l="${lb}">${rdyBox(lb)}</div>`;
   bindRdy();window.scrollTo(0,0)}
 function end(){
