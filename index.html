@@ -125,7 +125,7 @@ input::placeholder{color:var(--mu2)}
 .opn.me .av{border-color:var(--ac)}
 .opmap.dense .opn{transform:translate(-50%,-17px);width:64px}.opmap.dense .opn .av{width:34px;height:34px}.opmap.dense .opn b{font-size:11px;line-height:14px}.opmap.dense .otg{font-size:9px;line-height:12px;padding:0 3px}.opmap.dense .opx{top:17px}.opmap.dense .opn i{top:4px;left:calc(50% + 18px);font-size:12px;padding:2px 4px}
 @keyframes hitsh{0%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}100%{transform:none;filter:brightness(.7) sepia(1) hue-rotate(-30deg)}}
-.opn b{background:#080504d9;padding:0 4px;font-size:12px;line-height:16px;white-space:nowrap;font-weight:700;max-width:72px;overflow:hidden;text-overflow:ellipsis}
+.opn b{text-shadow:0 0 6px #080504,0 0 3px #080504,0 1px 2px #000;font-size:12px;line-height:16px;white-space:nowrap;font-weight:700;max-width:72px;overflow:hidden;text-overflow:ellipsis}
 .opn i{position:absolute;left:calc(50% + 16px);top:-8px;font-style:normal;font-family:var(--num);font-weight:700;font-size:13px;line-height:1;padding:3px 5px;background:#0d0906;border:1px solid var(--ln2);animation:scin .6s ease var(--t) both;color:var(--mu2);z-index:3}
 .opn i.p{color:var(--ac2);border-color:var(--ac)}.opn i.m{color:var(--red);border-color:#8a3a33}.opn i.z{display:none}
 @keyframes scin{from{opacity:0;transform:translateY(16px)}}
@@ -198,14 +198,14 @@ body:has(.fbar) #app{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .bm2.boomed .vr1{stroke:#ff7a6a;fill:#2a0f0c;transition:all .3s}
 .vc{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;z-index:6;text-align:center;pointer-events:none}
 .vc b{font-family:var(--num);font-weight:700;font-size:56px;line-height:1;color:var(--ac2)}
-.vc b.boom{font-family:var(--serif);font-size:40px;background:#2a0f0ccc;padding:0 6px;color:var(--red);text-shadow:0 0 18px #ff5a3d;animation:bbx .6s cubic-bezier(.2,1.5,.4,1) both}
+.vc b.boom{font-family:var(--serif);font-size:40px;color:var(--red);text-shadow:0 0 18px #ff5a3d;animation:bbx .6s cubic-bezier(.2,1.5,.4,1) both}
 .vc small{font-size:13px;color:var(--mu2);letter-spacing:.1em;margin-top:3px}
 .vfl{position:absolute;inset:-60%;border-radius:50%;background:radial-gradient(circle,rgba(255,170,90,.9),rgba(220,40,20,.5) 35%,transparent 68%);opacity:0;pointer-events:none;z-index:3}
 .bm2.boomed .vfl{animation:bmfl 1.2s ease-out both}
 .rf2{position:absolute;left:0;top:0;opacity:0;z-index:4;will-change:transform;display:grid;justify-items:center}
 .rf2 .av{width:46px;height:46px;transition:border-color .3s,filter .4s}
 .bm2.dense .rf2 .av{width:38px;height:38px}
-.rf2 .lb{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;display:grid;justify-items:center;line-height:1.15;opacity:0;transition:opacity .3s .3s;white-space:nowrap;background:#080504cc;padding:1px 4px}
+.rf2 .lb{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;display:grid;justify-items:center;line-height:1.15;opacity:0;transition:opacity .3s .3s;white-space:nowrap;text-shadow:0 0 6px #080504,0 0 3px #080504,0 1px 2px #000}
 .rf2 .lb b{font-size:13px;font-weight:700}
 .rf2 .lb em{font-style:normal;font-family:var(--num);font-weight:700;font-size:22px;color:var(--ac2)}
 .bm2.dense .rf2 .lb b{font-size:11px}.bm2.dense .rf2 .lb em{font-size:18px}
@@ -315,7 +315,7 @@ body:has(.fbar) #app{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .uf{display:grid;justify-items:center;margin-top:3px;animation:ufd .45s cubic-bezier(.2,1.4,.4,1) var(--a) both}
 .uf:first-child{margin-top:0}
 .uf .av{width:28px;height:28px}
-.uf i{font-style:normal;font-size:9px;line-height:11px;margin-top:1px;color:var(--mu);white-space:nowrap;max-width:42px;overflow:hidden;background:#080504cc;padding:0 2px;position:relative;z-index:1}
+.uf i{font-style:normal;font-size:9px;line-height:11px;margin-top:1px;color:var(--mu);white-space:nowrap;max-width:42px;overflow:hidden;text-shadow:0 0 4px #080504,0 1px 2px #000;position:relative;z-index:1}
 .uf.me .av{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
 @keyframes ufd{from{opacity:0;transform:translateY(-30px)}}
 .un{display:grid;place-items:center;width:100%;aspect-ratio:3/4;border:1px solid var(--ln2);background:#120c08;font-family:var(--num);font-size:22px;color:var(--mu2)}
