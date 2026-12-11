@@ -490,14 +490,14 @@ function lobbyList(){gc();
   $('#chg').onclick=()=>{choosing=true;lobbyList()};
   $('#mk').onclick=()=>{making=true;gameChooser()};
 }
-let joining=false,autoTried=false;
+let joining=false,autoTried=false,joinedPk=0;
 async function join(pk){if(joining)return;if(ids().length>=MAXP)return toast('정원 12명이 다 찼습니다');
-  joining=true;try{const ok=await api.claim(`rooms/${code}/picks/${pk}`,pid);
+  joining=true;let ok=false;try{ok=await api.claim(`rooms/${code}/picks/${pk}`,pid);
     if(!ok){toast(`${PICKNM[pk]}은(는) 이미 입장했습니다`);return}
-    store.setItem('lastop-pick',pk);await api.set('rooms/'+code+'/players/'+pid,{pk,j:now(),...initP()})}finally{joining=false}}
+    store.setItem('lastop-pick',pk);await api.set('rooms/'+code+'/players/'+pid,{pk,j:now(),...initP()});joinedPk=pk}finally{joining=false;if(!ok&&R)render()}}
 function joinView(){
   const taken=new Set(Object.values(P()).map(p=>p.pk));
-  if(!autoTried&&myPick()&&!taken.has(myPick())){autoTried=true;return join(myPick())}
+  if(joining||joinedPk||(!autoTried&&myPick()&&!taken.has(myPick()))){app.innerHTML=hero(esc(roomName(R)))+'<p class="wait">작전실에 입장하는 중…</p>';if(!joining&&!joinedPk&&!autoTried){autoTried=true;join(myPick())}return}
   app.innerHTML=hero(esc(roomName(R)))+`<p class="kick" style="margin:2px 0 14px">당신은 누구십니까?</p>
   <div class="faces">${[12,11,10,9,8,7,6,5,4,3,2,1].map(k=>`<button data-k="${k}" ${taken.has(+k)?'disabled':''}>${face(k)}<span>${PICKNM[k]}</span>${taken.has(+k)?'<em>입장함</em>':''}</button>`).join('')}</div>
   <button class="lnk" id="bk">← 방 목록</button>`;
@@ -616,6 +616,7 @@ function render(){
   if(!code)return lobbyList();
   if(R===undefined)return;
   if(!R){app.innerHTML=hero('작전실이 사라졌습니다')+`<button class="cta" id="bk">방 목록으로</button>`;$('#bk').onclick=()=>location.href=home();return}
+  if(P()[pid])joinedPk=0;
   if(!P()[pid]){if(R.phase==='lobby'&&ids().length>=MAXP){app.innerHTML=hero('정원 12명이 다 찼습니다')+`<button class="cta" id="bk">방 목록으로</button>`;$('#bk').onclick=leave;return}
     if(R.phase==='lobby')return joinView();app.innerHTML=hero('이미 작전이 진행 중입니다')+`<p class="wait">이번 판이 끝나면 들어올 수 있습니다</p><button class="lnk" id="bk">← 방 목록</button>`;$('#bk').onclick=leave;return}
   if(R.phase==='lobby'){pick=null;return lobby()}
