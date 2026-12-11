@@ -180,6 +180,33 @@ body:has(.fbar) #app{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 
 /* game chooser */
 .gms{display:grid;gap:10px}
+.bm2{position:relative;width:100%;aspect-ratio:1;margin:6px 0 64px}
+.vlt{position:absolute;left:24%;top:24%;width:52%;height:52%}
+.vlt svg{position:absolute;inset:0;width:100%;height:100%;animation:vrot 14s linear infinite}
+.bm2.boomed .vr1{stroke:#ff7a6a;fill:#2a0f0c;transition:all .3s}
+.vc{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;z-index:6;text-align:center;pointer-events:none}
+.vc b{font-family:var(--num);font-weight:700;font-size:38px;line-height:1;color:var(--ac2)}
+.vc b.boom{font-family:var(--serif);font-size:30px;background:#2a0f0ccc;padding:0 6px;color:var(--red);text-shadow:0 0 18px #ff5a3d;animation:bbx .6s cubic-bezier(.2,1.5,.4,1) both}
+.vc small{font-size:11px;color:var(--mu2);letter-spacing:.1em;margin-top:3px}
+.vfl{position:absolute;inset:-60%;border-radius:50%;background:radial-gradient(circle,rgba(255,170,90,.9),rgba(220,40,20,.5) 35%,transparent 68%);opacity:0;pointer-events:none;z-index:3}
+.bm2.boomed .vfl{animation:bmfl 1.2s ease-out both}
+.rf2{position:absolute;left:0;top:0;opacity:0;z-index:4;will-change:transform;display:grid;justify-items:center}
+.rf2 .av{width:34px;height:34px;transition:border-color .3s,filter .4s}
+.bm2.dense .rf2 .av{width:28px;height:28px}
+.rf2 .lb{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;display:grid;justify-items:center;line-height:1.15;opacity:0;transition:opacity .4s .5s;white-space:nowrap;background:#080504cc;padding:1px 4px}
+.rf2 .lb b{font-size:11px;font-weight:700}
+.rf2 .lb em{font-style:normal;font-family:var(--num);font-weight:700;font-size:16px;color:var(--ac2)}
+.bm2.dense .rf2 .lb b{font-size:10px}.bm2.dense .rf2 .lb em{font-size:14px}
+.rf2.out .av{border-color:#f3dfa6;box-shadow:0 0 0 1px #f3dfa6}
+.rf2.out .lb{opacity:1}
+.rf2.die{opacity:.5!important}.rf2.die .av{border-color:#ff7a6a;filter:grayscale(1) brightness(.55) sepia(1) hue-rotate(-30deg)}
+.rf2 u{position:absolute;bottom:100%;left:50%;transform:translate(-50%,-2px) scale(.5);text-decoration:none;font-size:10px;font-weight:700;white-space:nowrap;background:var(--gold);color:#1a1408;padding:1px 6px;opacity:0;transition:all .45s cubic-bezier(.2,1.6,.4,1)}
+.rf2.bonus u{opacity:1;transform:translate(-50%,-4px) scale(1)}
+.rf2.bonus .av{box-shadow:0 0 0 2px #f3dfa6,0 0 18px #d9b56a}
+.rf2.bonus .lb em{font-size:20px}
+.rf2.me .lb b{color:var(--ac2)}
+.bcap{position:absolute;left:0;right:0;bottom:-58px;text-align:center;font-size:14px;color:var(--mu);min-height:20px}.bcap b{color:var(--ac2)}
+
 .bmr{margin-top:4px}
 .bmv{position:relative;width:min(220px,58vw);aspect-ratio:1;margin:58px auto 64px}
 .bmv svg{position:absolute;inset:0;width:100%;height:100%;animation:vrot 14s linear infinite}
@@ -566,20 +593,24 @@ function uniqMap(r){
   <div class="ub">${ns.map(n=>{const c=cols[n]||[],dup=c.length>1,win=n===r.win;return `<div class="uc ${dup?'dup':''} ${win?'win':''} ${c.length===1&&!win?'one':''}" style="--x:${dup?T1:T2}s"><div class="us">${c.map(id=>`<span class="uf ${id===pid?'me':''}" style="--a:${(.4+(k++)*.12).toFixed(2)}s">${av(id)}<i>${esc(nm(id))}</i></span>`).join('')}</div><b class="un">${n}</b>${dup?`<em>−${c.length}</em>`:win?`<em>+5</em>`:c.length===1?`<em class="o">+1</em>`:''}</div>`}).join('')}</div>`;
   return{html,end:T3}}
 function bombMap(r){
-  const L=pl(),bs=(r.bm-r.t0)/1000,k=bs>7?7/bs:1,T=x=>+(x*k+.9).toFixed(2),boomAt=T(bs),N=L.length;
-  const esc_=L.filter(id=>r.ch[id]).sort((a,b)=>r.ch[a]-r.ch[b]),dead=L.filter(id=>!r.ch[id]);
-  const ring=L.map((id,i)=>{const a=-Math.PI/2+i/N*2*Math.PI,R0=N>8?41:38,x=50+R0*Math.cos(a),y=50+R0*Math.sin(a),t=r.ch[id];
-    const ux=Math.cos(a),uy=Math.sin(a);return `<span class="rf ${t?'go':'die'}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--o:${t?T((t-r.t0)/1000):boomAt}s;--dx:${(ux*72).toFixed(0)}px;--dy:${(uy*72).toFixed(0)}px">${av(id)}</span>`}).join('');
-  const outs=esc_.map(id=>{const t=(r.ch[id]-r.t0)/1000,last=id===r.last;return `<div class="bo ${last?'lastx':''} ${id===pid?'me':''}" style="--o:${T(t)}s">${av(id)}<b>${esc(nm(id))}</b><i>${t.toFixed(1)}초</i><em>+${r.d[id]}</em>${last?`<u>막차 +${BOMB_BONUS}</u>`:''}</div>`}).join('');
-  const deads=dead.map(id=>`<div class="bo dead ${id===pid?'me':''}" style="--o:${(boomAt+.5).toFixed(2)}s">${av(id)}<b>${esc(nm(id))}</b><i>폭발</i><em>0</em></div>`).join('');
-  const html=`<div class="bmr"><div class="bmv" style="--b:${boomAt}s"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" class="vr1"/><circle cx="100" cy="100" r="60" class="vr2"/>${Array.from({length:12},(_,i)=>`<line x1="100" y1="8" x2="100" y2="18" transform="rotate(${i*30} 100 100)" class="vt"/>`).join('')}</svg>${ring}<div class="bmc"><b id="rc">0</b><small id="rcs">칩</small></div><div class="bmflash"></div></div>
-    <p class="sec bsec" style="--o:.6s">ESCAPED</p><div class="bos">${outs||'<p class="empty" style="--o:.6s">아무도 탈출하지 못했다</p>'}</div>
-    ${dead.length?`<p class="sec bsec red" style="--o:${(boomAt+.3).toFixed(2)}s">BOOM · ${dead.length}</p><div class="bos">${deads}</div>`:''}</div>`;
-  const after=()=>{const st=performance.now(),seen=new Set();clearInterval(window.__bmT);let boomed=false;
-    window.__bmT=setInterval(()=>{const e=(performance.now()-st)/1000,c=$('#rc');if(!c){clearInterval(window.__bmT);return}
-      if(e>=boomAt){if(!boomed){boomed=true;c.textContent='BOOM';c.classList.add('boom');const sm=$('#rcs');if(sm)sm.textContent=bs.toFixed(1)+'초에 폭발';sBoom();navigator.vibrate&&navigator.vibrate([100,50,200])}return}
-      c.textContent=Math.max(0,Math.floor((e-.9)/k));esc_.forEach(id=>{const t=T((r.ch[id]-r.t0)/1000);if(e>=t&&!seen.has(id)){seen.add(id);sEsc()}})},50)};
-  return{html,end:boomAt+1.4,after}}
+  const L=pl(),N=L.length,bs=(r.bm-r.t0)/1000,k=bs>7?7/bs:1,T=x=>x*k+.9,boomAt=T(bs);
+  const esc_=L.filter(id=>r.ch[id]).sort((a,b)=>r.ch[a]-r.ch[b]),last=r.last&&r.ch[r.last]?r.last:null;
+  const faces=L.map((id,i)=>{const t=r.ch[id],base=t?Math.floor((t-r.t0)/1000):0;return `<div class="rf2 ${id===pid?'me':''}" data-i="${i}" data-id="${esc(id)}">${av(id)}<div class="lb"><b>${esc(nm(id))}</b><em>${t?'+'+base:'0'}</em></div><u>막차 +${BOMB_BONUS}</u></div>`}).join('');
+  const html=`<div class="bm2 ${N>8?'dense':''}"><div class="vlt"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" class="vr1"/><circle cx="100" cy="100" r="64" class="vr2"/>${Array.from({length:12},(_,i)=>`<line x1="100" y1="8" x2="100" y2="18" transform="rotate(${i*30} 100 100)" class="vt"/>`).join('')}</svg><div class="vc"><b id="rc">0</b><small id="rcs">칩</small></div><div class="vfl"></div></div>${faces}<p class="bcap" id="bcap"></p></div>`;
+  const after=()=>{const box=$('.bm2');if(!box)return;const W=box.clientWidth,c=W/2,fs=N>8?28:34,ri=W*(N>8?.185:.175),ro=W*(N>8?.405:.40),pos={};
+    box.querySelectorAll('.rf2').forEach(el=>{const i=+el.dataset.i,a=-Math.PI/2+i/N*2*Math.PI;const p={ix:c+ri*Math.cos(a)-fs/2,iy:c+ri*Math.sin(a)-fs/2,ox:c+ro*Math.cos(a)-fs/2,oy:c+ro*Math.sin(a)-fs/2};pos[el.dataset.id]=p;el.style.transform=`translate(${p.ix}px,${p.iy}px)`;el.style.opacity=1});
+    const st=performance.now(),done=new Set();let boomed=false,lastN=-1;cancelAnimationFrame(window.__bmR);
+    const tick=()=>{const c2=$('#rc');if(!c2)return;const e=(performance.now()-st)/1000;
+      if(e<boomAt){const n=Math.max(0,Math.floor((e-.9)/k));if(n!==lastN){lastN=n;c2.textContent=n}
+        esc_.forEach(id=>{const t=T((r.ch[id]-r.t0)/1000);if(e>=t&&!done.has(id)){done.add(id);const el=box.querySelector(`.rf2[data-id="${id}"]`),p=pos[id];
+          el.classList.add('out');el.animate([{transform:`translate(${p.ix}px,${p.iy}px)`},{transform:`translate(${p.ox}px,${p.oy}px)`}],{duration:850,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});sEsc()}});
+        window.__bmR=requestAnimationFrame(tick);return}
+      if(!boomed){boomed=true;c2.textContent='BOOM';c2.classList.add('boom');const sm=$('#rcs');if(sm)sm.textContent=bs.toFixed(1)+'초에 폭발';box.classList.add('boomed');sBoom();navigator.vibrate&&navigator.vibrate([100,50,200]);
+        L.filter(id=>!r.ch[id]).forEach(id=>box.querySelector(`.rf2[data-id="${id}"]`).classList.add('die'));
+        setTimeout(()=>{if(last){const el=box.querySelector(`.rf2[data-id="${last}"]`);if(el){el.classList.add('bonus');const em=el.querySelector('em');if(em)em.textContent='+'+r.d[last]}}
+          const cap=$('#bcap');if(cap)cap.innerHTML=last?`막차 보너스 · <b>${esc(nm(last))}</b> +${BOMB_BONUS}`:'아무도 탈출하지 못했다';},700)}};
+    window.__bmR=requestAnimationFrame(tick)};
+  return{html,end:boomAt+1.6,after}}
 /* ---------- views ---------- */
 const topbar=()=>`<div class="topbar"><img alt="피의 지니어스 플랜" src="${LOGO}"></div>`;
 const hero=(sub,home_)=>{const g=home_?{en:'',t:'COFFEE MATCH'}:GM();return `${topbar()}<div class="hero">${g.en?`<p class="kick">${g.en}</p>`:''}<h1 class="ttl gold ${home_?'en':''}">${g.t}</h1>${sub?`<p class="sub">${sub}</p>`:''}</div>`};
