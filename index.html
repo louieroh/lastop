@@ -180,6 +180,13 @@ body:has(.fbar) #app{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 
 /* game chooser */
 .gms{display:grid;gap:10px}
+.cb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:-4px 0 16px}
+.cbi{display:flex;align-items:center;gap:7px;padding:5px 7px;border:1px solid var(--ln);background:#0d0906;opacity:.6}
+.cbi.on{opacity:1;border-color:#5e4f33}.cbi.me{border-color:var(--ac);opacity:1}
+.cbi .av{width:26px;height:26px}
+.cbi>span:not(.av){display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex:1;min-width:0}
+.cbi i{font-style:normal;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbi b{font-family:var(--num);font-size:16px;color:var(--ac2)}
 .exb{display:grid;justify-items:center;gap:2px;text-align:center;padding:12px;border:1px solid #8a3a33;background:linear-gradient(180deg,#2a0f0c,#0d0906);margin:0 0 16px}.exb small{font-size:11px;letter-spacing:.3em;color:var(--red);font-weight:700}.exb b{font-family:var(--serif);font-size:22px;color:var(--ink)}.exb span{font-size:13px;color:var(--mu)}
 .gm{display:grid;grid-template-columns:76px 1fr;gap:16px;align-items:center;text-align:left;padding:18px 16px;border:1px solid var(--ln);background:#0d0906;width:100%}
 .gi{width:76px;height:76px;display:grid;place-items:center;border:1px solid var(--ln);background:radial-gradient(circle at 50% 40%,#2a1f12,#0a0705)}
@@ -615,6 +622,7 @@ function play(){
   const dl=DEFMAX-(P()[pid].def||0);if(pick&&pick.t==='def'&&dl<=0)pick=null;const same=mine&&pick&&mine.t===pick.t&&mine.v===pick.v;
   app.innerHTML=`${topbar()}${header()}${exBanner()}<div class="bar"><i style="width:${Math.max(0,(R.deadline-now())/(TURN*10))}%"></i></div>
   <h2 class="h2 gold">작전을 제출하라</h2><p class="desc">남은 시간 <b id="sec">${Math.max(0,Math.ceil((R.deadline-now())/1000))}초</b>${m>1?' · <b>이번 판은 모든 칩 변동 2배</b>':' · 제출 후에도 바꿀 수 있습니다'}</p>
+  <div class="cb">${pl().slice().sort((a,b)=>P()[b].chips-P()[a].chips).map(id=>`<div class="cbi ${id===pid?'me':''} ${moves()[id]?'on':''}">${av(id)}<span><i>${esc(nm(id))}</i><b>${P()[id].chips}</b></span></div>`).join('')}</div>
   <div class="acts">
    <button class="act ${pick&&pick.t==='acc'?'on':''}" data-t="acc"><span class="k">축적</span><span class="t">공격당하면 ${STEAL*m}칩을 빼앗긴다</span><span class="v">+${ACC*m}</span></button>
    <button class="act def ${pick&&pick.t==='def'?'on':''}" data-t="def" ${dl<=0?'disabled':''}><span class="k">방어</span><span class="t">${dl<=0?'방어를 모두 사용했습니다':`나를 공격한 사람 각자 −${DEF*m}<br><em class="dl">남은 방어 ${dl} / ${DEFMAX}</em>`}</span><span class="v">0</span></button>
@@ -622,8 +630,7 @@ function play(){
   </div>
   ${pick&&pick.t==='atk'?`<div class="tg">${others.map(id=>`<button data-v="${esc(id)}" class="${pick.v===id?'on':''}">${av(id)}<span>${esc(nm(id))}</span><small>${P()[id].chips}</small></button>`).join('')}</div>`:''}
   <button class="cta ${same?'done':''}" id="sb" ${!pick||(pick.t==='atk'&&!pick.v)?'disabled':''}>${same?'제출 완료 ✓':pick&&pick.t==='atk'&&!pick.v?'공격할 상대를 고르세요':'제출'}</button>
-  <p class="subst"><b>${cnt}</b> / ${pl().length} 제출</p>
-  <div class="pl" style="margin-top:12px">${pl().map(id=>`<div class="pp ${moves()[id]?'on':'off'}">${av(id)}<span>${esc(nm(id))}</span></div>`).join('')}</div>
+  <p class="subst"><b>${cnt}</b> / ${pl().length} 제출 · 위 칩 목록에서 밝게 표시된 사람이 제출 완료</p>
   <p class="nosh">내 폰 화면을 상대에게 절대 보여주지 마십시오.</p>
 `;
   app.querySelectorAll('.act').forEach(b=>b.onclick=()=>{const t=b.dataset.t;pick=t==='atk'?{t,v:pick&&pick.t==='atk'?pick.v:null}:{t};render()});
