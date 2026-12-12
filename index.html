@@ -389,16 +389,34 @@ body::before{transition:none}
 .share button{font-size:13px;color:var(--mu);border:1px solid var(--ln2);padding:6px 14px;min-height:36px;letter-spacing:.08em}
 
 /* coupons */
-.cph{text-align:center;margin:8px 0 6px}
-.cpc{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;gap:8px;margin-top:6px}
+.cph{text-align:center;margin:8px 0 18px}
+.cpls{display:grid;gap:8px}
+.cpr{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:14px;padding:12px 16px 12px 12px;border:1px solid var(--ln);background:#0d0906;width:100%;text-align:left}
+.cpr:active{border-color:var(--ac)}
+.cpr .av{width:48px;height:48px}
+.cpr .nm{display:grid;gap:5px}
+.cpr .nm b{font-family:var(--serif);font-size:18px;font-weight:700;line-height:1.2}
+.cpr .c{display:flex;align-items:baseline;gap:3px;color:var(--mu2);font-size:13px}
+.cpr .c .num{font-size:30px;font-weight:700;line-height:1}
+.cpr.has .c .num{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cpr:not(.has) .c .num{color:#5a4f42}
+.mt{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;min-height:12px}
+.mt i{width:15px;height:10px;border-radius:1.5px;background:linear-gradient(90deg,#b48a42 0 4px,#1a1208 4px 5px,#e2c27e 5px)}
+.mt em{font-style:normal;font-size:12px;color:var(--ac2);font-family:var(--num)}
+.mt0{font-size:12px;color:#5a4f42}
+.cpme{display:grid;justify-items:center;gap:10px;margin:4px 0 14px}
+.cpme .av{width:84px;height:84px;border-color:var(--ac);box-shadow:0 0 0 3px #d9b56a22}
+.cpme .av img{filter:none}
+.cpme h1{font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.2}
+.cpc{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;gap:8px}
 .cpc .stp{width:56px;height:56px;border:1px solid var(--ln2);color:var(--ac2);font:600 30px/1 var(--num);display:grid;place-items:center;background:#0d0906}
 .cpc .stp:disabled{color:#5a4f42;border-color:#2e241a;background:#0a0705}
-.cpn{display:block;margin:0 auto;font:700 92px/1.05 var(--num);font-variant-numeric:lining-nums tabular-nums;min-height:96px;padding:0 6px}
+.cpn{display:block;margin:0 auto;font:700 84px/1.05 var(--num);font-variant-numeric:lining-nums tabular-nums;min-height:88px;padding:0 6px}
 .cpn:active{transform:none;filter:none}
-.cpi{width:100%;font:700 64px/1.1 var(--num);text-align:center;padding:4px 0;border-bottom:1px solid var(--ac);color:var(--ac2)}
+.cpi{width:100%;font:700 60px/1.1 var(--num);text-align:center;padding:4px 0;border-bottom:1px solid var(--ac);color:var(--ac2)}
 .cpu{text-align:center;color:var(--mu);font-family:var(--serif);font-size:15px;letter-spacing:.14em}
 .cpu2{display:block;margin:6px auto 0;font-size:12px;color:var(--mu2);min-height:28px}
-.cpw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.cpw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .cpw .empty{grid-column:1/-1;line-height:1.7}
 .tk{position:relative;display:grid;grid-template-columns:50px 1fr;align-items:center;height:76px;text-align:left;background:linear-gradient(120deg,#33250f,#17100a 70%);border:1px solid var(--ln2);
   -webkit-mask:radial-gradient(circle 7px at 50px 0,#0000 96%,#000) top/100% 51% no-repeat,radial-gradient(circle 7px at 50px 100%,#0000 96%,#000) bottom/100% 51% no-repeat;
@@ -421,6 +439,7 @@ body::before{transition:none}
 .cpl:last-child{border:0}
 .cpl>span:first-child{font-size:12px;color:var(--mu2)}
 .cpl b{color:var(--ink);font-weight:700}
+.cpl em{font-style:normal;font-size:12px;color:var(--mu2)}
 .cpl .num{color:var(--ac2);font-size:15px}
 @media (prefers-reduced-motion:reduce){.tk.new,.tk.out{animation-duration:.01s}}
 </style>
@@ -879,55 +898,73 @@ function end(){
 }
 
 /* ---------- coupons ---------- */
-const CP_MAX=99;let CP=undefined,cpArm=null,cpArmT=0,cpBusy=false,cpEdit=false,cpOpt=0;
+const CP_MAX=99,CP_ORDER=[12,11,10,9,8,7,6,5,4,3,2,1];
+let CP=undefined,cpArm=null,cpArmT=0,cpBusy=false,cpEdit=false,cpOpt=0,cpView='';
 const CUP=`<svg viewBox="0 0 32 32" fill="none" stroke="#d9b56a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h16v7a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7z" fill="#120c08"/><path d="M22 14h2.5a3 3 0 0 1 0 6H21.5"/><path d="M11 4.5c-1 1.4 1 2.4 0 4M15.5 4.5c-1 1.4 1 2.4 0 4" stroke="#f3dfa6" stroke-width="1.4"/></svg>`;
-const cpN=()=>CP===undefined?null:Math.max(0,+((CP||{}).n)||0);
+const cpSel=()=>{const m=location.hash.match(/^#p(\d+)$/),k=m?+m[1]:0;return k>=1&&k<=12?k:0};
+const cpP=k=>((CP||{}).p||{})[k]||{};
+const cpN=k=>CP===undefined?null:Math.max(0,+cpP(k).n||0);
 const cpWho=()=>myPick()?PICKNM[myPick()]:'';
-async function cpChange(fn,k){if(cpBusy)return false;cpBusy=true;
-  try{const r=await api.tx('coupons/n',c=>Math.max(0,Math.min(CP_MAX,Math.round(fn(c)))));
-    if(r.committed&&r.d){const id=now().toString(36)+Math.random().toString(36).slice(2,6),up={['log/'+id]:{t:now(),k,d:r.d,n:r.v,by:cpWho()}};
-      const old=Object.entries((CP||{}).log||{}).sort((a,b)=>b[1].t-a[1].t).slice(29);old.forEach(([x])=>up['log/'+x]=null);
-      await api.update('coupons',up)}
+const cpLogs=k=>{const L=[];(k?[k]:CP_ORDER).forEach(pk=>Object.values(cpP(pk).log||{}).forEach(x=>x&&L.push({...x,pk})));return L.sort((a,b)=>b.t-a.t)};
+async function cpChange(k,fn,kind){if(cpBusy)return false;cpBusy=true;
+  try{const r=await api.tx(`coupons/p/${k}/n`,c=>Math.max(0,Math.min(CP_MAX,Math.round(fn(c)))));
+    if(r.committed&&r.d){const id=now().toString(36)+Math.random().toString(36).slice(2,6),up={['log/'+id]:{t:now(),k:kind,d:r.d,n:r.v,by:cpWho()}};
+      Object.entries(cpP(k).log||{}).sort((a,b)=>b[1].t-a[1].t).slice(29).forEach(([x])=>up['log/'+x]=null);
+      await api.update(`coupons/p/${k}`,up)}
     return r}catch(e){toast('저장하지 못했어요. 다시 시도해 주세요');return false}finally{cpBusy=false}}
 function cpTicket(fresh){const b=document.createElement('button');b.className='tk'+(fresh?' new':'');
   b.innerHTML=`<span class="tkm">${CUP}</span><span class="tkt"><small>CLIP DESIGN</small><b>커피 1잔</b></span><span class="tku">한 번 더 누르면 사용</span>`;
   b.onclick=()=>cpTap(b);return b}
 function cpDisarm(){if(cpArm)cpArm.classList.remove('arm');cpArm=null;clearTimeout(cpArmT)}
-async function cpTap(b){
+async function cpTap(b){const k=cpSel();if(!k)return;
   if(cpArm!==b){cpDisarm();cpArm=b;b.classList.add('arm');navigator.vibrate&&navigator.vibrate(10);cpArmT=setTimeout(cpDisarm,3000);return}
   cpDisarm();if(cpBusy)return;b.classList.add('out');cpOpt++;setTimeout(()=>b.remove(),600);navigator.vibrate&&navigator.vibrate([20,40,20]);
-  const r=await cpChange(c=>c-1,'use');cpOpt--;
-  if(r&&r.d<0)toast('커피쿠폰 1장을 사용했어요 ☕');cpSync()}
-function cpSync(){const w=$('#cpw'),n=cpN();if(!w||n===null)return;
+  const r=await cpChange(k,c=>c-1,'use');cpOpt--;
+  if(r&&r.d<0)toast(`${PICKNM[k]}의 커피쿠폰 1장을 사용했어요 ☕`);cpSync()}
+function cpSync(){const w=$('#cpw'),k=cpSel(),n=k?cpN(k):null;if(!w||n===null)return;
   const cur=[...w.querySelectorAll('.tk:not(.out)')],first=!w.dataset.ok;w.dataset.ok=1;
   while(cur.length>n){const el=cur.pop();if(el===cpArm)cpDisarm();el.classList.add('out');setTimeout(()=>el.remove(),600)}
   while(cur.length<n){const el=cpTicket(!first);w.appendChild(el);cur.push(el)}
-  const em=w.querySelector('.empty');if(n===0&&!em)w.insertAdjacentHTML('beforeend','<p class="empty">남은 커피쿠폰이 없어요<br>＋를 눌러 쿠폰을 추가하세요</p>');if(n>0&&em)em.remove()}
-const cpKind={use:'사용',add:'추가',sub:'빼기',set:'직접 입력'};
-function cpLogHTML(){const L=Object.values((CP||{}).log||{}).sort((a,b)=>b.t-a.t).slice(0,10);
-  if(!L.length)return '<p class="empty">아직 기록이 없어요</p>';
+  const em=w.querySelector('.empty');if(n===0&&!em)w.insertAdjacentHTML('beforeend','<p class="empty">보유한 커피쿠폰이 없어요<br>＋를 눌러 쿠폰을 추가하세요</p>');if(n>0&&em)em.remove()}
+const cpKind={add:'추가',sub:'빼기'};
+function cpLogHTML(k){const L=cpLogs(k).slice(0,k?20:12);
+  if(!L.length)return `<p class="empty">${CP===undefined?'불러오는 중…':'아직 기록이 없어요'}</p>`;
   const f=t=>{const d=new Date(t),p=x=>String(x).padStart(2,'0');return `${d.getMonth()+1}.${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`};
-  return L.map(x=>`<div class="cpl"><span class="num">${f(x.t)}</span><span><b>${esc(x.by||'누군가')}</b> ${x.k==='use'?'1장 사용':x.k==='set'?`${x.n}장으로 변경`:(x.d>0?'+':'−')+Math.abs(x.d)+'장 '+(cpKind[x.k]||'')}</span><span class="num">${x.n}</span></div>`).join('')}
-function cpEditOpen(){const n=cpN();if(n===null)return;cpEdit=true;cpDisarm();const box=$('#cpnb');
-  box.innerHTML=`<input class="cpi" id="cpi" type="number" inputmode="numeric" min="0" max="${CP_MAX}" value="${n}">`;
+  return L.map(x=>{const what=x.k==='use'?'1장 사용':x.k==='set'?`${x.n}장으로 변경`:(x.d>0?'+':'−')+Math.abs(x.d)+'장 '+(cpKind[x.k]||'');
+    const by=x.by&&x.by!==PICKNM[x.pk]?` <em>by ${esc(x.by)}</em>`:'';
+    return `<div class="cpl"><span class="num">${f(x.t)}</span><span>${k?`<b>${what}</b>`:`<b>${esc(PICKNM[x.pk])}</b> ${what}`}${by}</span><span class="num">${x.n}</span></div>`}).join('')}
+function cpEditOpen(){const k=cpSel(),n=k?cpN(k):null;if(n===null)return;cpEdit=true;cpDisarm();
+  $('#cpnb').innerHTML=`<input class="cpi" id="cpi" type="number" inputmode="numeric" min="0" max="${CP_MAX}" value="${n}">`;
   const i=$('#cpi');i.focus();i.select();let done=false;
   const close=async ok=>{if(done)return;done=true;const v=Math.max(0,Math.min(CP_MAX,parseInt(i.value,10)));cpEdit=false;
-    if(ok&&!isNaN(v)&&v!==cpN()){await cpChange(()=>v,'set')}couponView(true)};
+    if(ok&&!isNaN(v)&&v!==cpN(k)){await cpChange(k,()=>v,'set')}couponView(true)};
   i.onkeydown=e=>{if(e.key==='Enter')close(true);if(e.key==='Escape')close(false)};i.onblur=()=>close(true)}
-function couponView(force){const n=cpN();
-  if(!$('#cpw')){
-    app.innerHTML=`${topbar()}<div class="cph"><p class="kick">CLIP DESIGN</p><h1 class="ttl gold">커피쿠폰</h1></div>
-    <div class="cpc"><button class="stp" id="cpm" aria-label="쿠폰 1장 빼기">−</button><div id="cpnb"></div><button class="stp" id="cpp" aria-label="쿠폰 1장 추가">＋</button></div>
-    <p class="cpu">장 남음</p><button class="cpu2" id="cpe">숫자를 눌러 직접 입력</button>
-    <div class="cpw" id="cpw"></div>
-    <p class="sec">HISTORY</p><div class="cplog" id="cplog"></div>
-    <div class="fbar"><div class="fin2"><button class="cta" id="toM">COFFEE MATCH 하러 가기</button></div></div>`;
-    $('#cpm').onclick=()=>cpChange(c=>c-1,'sub');$('#cpp').onclick=()=>cpChange(c=>c+1,'add');$('#cpe').onclick=cpEditOpen;
-    $('#toM').onclick=()=>location.href=home();force=true}
-  if(!cpEdit||force){$('#cpnb').innerHTML=`<button class="cpn gold" id="cpn" aria-label="쿠폰 개수 직접 입력">${n===null?'–':n}</button>`;$('#cpn').onclick=cpEditOpen}
-  $('#cpm').disabled=!n;$('#cpp').disabled=n===null||n>=CP_MAX;
-  if(n===null)$('#cpw').innerHTML='<p class="empty">불러오는 중…</p>';else{const l=$('#cpw .empty');if(l&&!$('#cpw').dataset.ok)l.remove();if(!cpOpt)cpSync()}
-  $('#cplog').innerHTML=cpLogHTML()}
+function cpRow(k){const n=cpN(k)||0,M=8;
+  return `<button class="cpr ${n?'has':''}" data-k="${k}">${face(k)}<span class="nm"><b>${PICKNM[k]}</b>${n?`<span class="mt">${'<i></i>'.repeat(Math.min(n,M))}${n>M?`<em>+${n-M}</em>`:''}</span>`:'<span class="mt0">쿠폰 없음</span>'}</span><span class="c"><span class="num">${CP===undefined?'–':n}</span>장</span></button>`}
+function couponView(force){const k=cpSel(),v=k?'p'+k:'all';
+  if(cpView!==v||!$('#cpw,#cpls')){cpView=v;cpEdit=false;cpDisarm();force=true;
+    if(!k){app.innerHTML=`${topbar()}<div class="cph"><p class="kick">CLIP DESIGN</p><h1 class="ttl gold">커피쿠폰</h1></div>
+      <div class="cpls" id="cpls"></div>
+      <p class="sec">HISTORY</p><div class="cplog" id="cplog"></div>
+      <div class="fbar"><div class="fin2"><button class="cta" id="toM">COFFEE MATCH 하러 가기</button></div></div>`;
+      $('#toM').onclick=()=>location.href=home()}
+    else{app.innerHTML=`${topbar('전체')}<div class="cpme">${face(k)}<h1>${PICKNM[k]}</h1></div>
+      <div class="cpc"><button class="stp" id="cpm" aria-label="쿠폰 1장 빼기">−</button><div id="cpnb"></div><button class="stp" id="cpp" aria-label="쿠폰 1장 추가">＋</button></div>
+      <p class="cpu">장 보유</p><button class="cpu2" id="cpe">숫자를 눌러 직접 입력</button>
+      <div class="cpw" id="cpw"></div>
+      <p class="sec">HISTORY</p><div class="cplog" id="cplog"></div>`;
+      $('#tbk').onclick=()=>{if(history.length>1&&cpBack)history.back();else location.hash=''};
+      $('#cpm').onclick=()=>cpChange(k,c=>c-1,'sub');$('#cpp').onclick=()=>cpChange(k,c=>c+1,'add');$('#cpe').onclick=cpEditOpen}
+    window.scrollTo(0,0)}
+  if(!k){$('#cpls').innerHTML=CP_ORDER.map(cpRow).join('');
+    app.querySelectorAll('.cpr').forEach(b=>b.onclick=()=>{cpBack=true;location.hash='p'+b.dataset.k})}
+  else{const n=cpN(k);
+    if(!cpEdit||force){$('#cpnb').innerHTML=`<button class="cpn gold" id="cpn" aria-label="쿠폰 개수 직접 입력">${n===null?'–':n}</button>`;$('#cpn').onclick=cpEditOpen}
+    $('#cpm').disabled=!n;$('#cpp').disabled=n===null||n>=CP_MAX;
+    if(n===null)$('#cpw').innerHTML='<p class="empty">불러오는 중…</p>';else{const l=$('#cpw .empty');if(l&&!$('#cpw').dataset.ok)l.remove();if(!cpOpt)cpSync()}}
+  $('#cplog').innerHTML=cpLogHTML(k)}
+let cpBack=false;
+addEventListener('hashchange',()=>{if(!code&&!MATCH)render()});
 let lastKey='',lastView='';
 function viewKey(){if(!code&&!MATCH)return 'coupons';if(!code)return 'home:'+choosing+':'+making;if(!R)return 'room';return [R.phase,R.round,R.phase==='reveal'?!!rankSeen[rkKey()]:0,!!(R.players||{})[pid]].join(':')}
 function render(){_render();const v=viewKey();if(v!==lastView){lastView=v;window.scrollTo(0,0)}}
