@@ -389,6 +389,14 @@ body::before{transition:none}
 .share button{font-size:13px;color:var(--mu);border:1px solid var(--ln2);padding:6px 14px;min-height:36px;letter-spacing:.08em}
 
 /* coupons */
+.mcp{display:inline-flex;align-items:baseline;gap:8px;margin-top:16px;padding:12px 22px;min-height:48px;background:var(--gold);color:#1a1408;font-weight:700;font-size:16px;letter-spacing:.06em;box-shadow:0 8px 24px #000a,0 0 0 1px #f3dfa6 inset}
+.mcp small{font-size:12px;font-weight:500;opacity:.75}
+.mcp:disabled{background:#2a231c;color:#6f6250;box-shadow:0 0 0 1px #3e2f1d inset}
+.cpuz{border-color:#8a6a33;background:radial-gradient(80% 80% at 50% 0%,#3a2a10,#0d0906)}
+.cpuz .kick{color:var(--ac)}
+.cpuz .av{border-color:var(--ac);box-shadow:0 0 0 8px #d9b56a22,0 0 50px #d9b56a55}
+.cpuz .av img{filter:none}
+.cpuz h2{font-size:26px;line-height:1.35}
 .cph{text-align:center;margin:8px 0 18px}
 .cpls{display:grid;gap:8px}
 .cpr{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:14px;padding:12px 16px 12px 12px;border:1px solid var(--ln);background:#0d0906;width:100%;text-align:left}
@@ -546,8 +554,8 @@ function finish(){const s=(R.ex?ids().filter(id=>R.ex.includes(id)):ids()).slice
   const up={ready:null,phase:'end',ex:null,exBase:null,loser:tied.length===1?tied[0]:null,tied};if(R.exBase)for(const id in R.exBase)if(P()[id])up['players/'+id+'/chips']=R.exBase[id];
   api.update('rooms/'+code,up)}
 function spin(){const t=R.tied||[];api.update('rooms/'+code,{spin:now(),loser:t[Math.floor(Math.random()*t.length)]})}
-function restart(game){const up={game:game||GK(),votes:null,phase:'lobby',round:0,ex:null,exBase:null,moves:null,results:null,loser:null,tied:null,spin:null,deadline:0,ready:null,g:(R.g||0)+1},on=online();
-  const ip=initP(game);ids().forEach(id=>{if(!on[id]&&!isBot(id)){up['players/'+id]=null;up['picks/'+P()[id].pk]=null}else{for(const k in ip)up['players/'+id+'/'+k]=ip[k]}});api.update('rooms/'+code,up)}
+function restart(game){const up={game:game||GK(),votes:null,cpUsed:null,phase:'lobby',round:0,ex:null,exBase:null,moves:null,results:null,loser:null,tied:null,spin:null,deadline:0,ready:null,g:(R.g||0)+1},on=online();
+  const ip=initP(game);ids().forEach(id=>{if(!on[id]&&!isBot(id)){up['players/'+id]=null;up['picks/'+P()[id].pk]=null}else{for(const k in ip)up['players/'+id+'/'+k]=ip[k]}});return api.update('rooms/'+code,up)}
 function startGame(){const up={moves:null,results:null,ready:null,ex:null,exBase:null},on=online();ids().forEach(id=>{if(!on[id]&&!isBot(id)){up['players/'+id]=null;up['picks/'+P()[id].pk]=null}});api.update('rooms/'+code,up).then(()=>startRound(0))}
 async function leave(){
   if(R&&code){const others=Object.keys(online()).filter(k=>k!==pid),up={['online/'+pid]:null};
@@ -556,7 +564,7 @@ async function leave(){
       if(R.host===pid){const nx=ids().find(id=>id!==pid&&online()[id])||others[0];up.host=nx}
       await api.update('rooms/'+code,up)}}
   location.href=home()}
-const stage=()=>!R?'':R.phase==='lobby'?'L':R.phase==='reveal'?'R'+R.round:R.phase==='end'&&R.loser?'E':'';
+const stage=()=>!R?'':R.phase==='lobby'?'L':R.phase==='reveal'?'R'+R.round:R.phase==='end'&&R.loser?(R.cpUsed?'C':'E'):'';
 const need=()=>ids().filter(id=>online()[id]||isBot(id));
 const rdy=()=>R&&R.ready&&R.ready[stage()]||{};
 const allReady=()=>{const n=need();return n.length>=(R.phase==='lobby'?2:1)&&n.some(id=>!isBot(id))&&n.every(id=>isBot(id)||rdy()[id])};
@@ -568,7 +576,7 @@ let advKey='';
 setInterval(()=>{if(!R||!isHost())return;const st=stage();
   if(R.phase==='end'&&!R.loser&&(R.tied||[]).length>1){if(advKey!=='spin'+(R.g||0)){advKey='spin'+(R.g||0);setTimeout(spin,1500)}return}
   if(!st||!allReady())return;const k=st+':'+R.round+':'+(R.created||0)+':'+JSON.stringify(R.ready&&R.ready[st]);if(k===advKey)return;advKey=k;
-  if(R.phase==='lobby')startGame();else if(R.phase==='reveal'){pick=null;R.round>=GR()-1?finish():startRound(R.round+1)}else if(R.phase==='end')api.update('rooms/'+code,{phase:'pick',votes:null,ready:null})},500);
+  if(R.phase==='lobby')startGame();else if(R.phase==='reveal'){pick=null;R.round>=GR()-1?finish():startRound(R.round+1)}else if(R.phase==='end'){if(R.cpUsed)restart(GK()).then(()=>startRound(0));else api.update('rooms/'+code,{phase:'pick',votes:null,ready:null})}},500);
 let autoT=0,autoSub='';
 setInterval(()=>{if(!R||R.phase!=='play'||GK()==='bomb')return;const TT=GK()==='uniq'?UQ_TURN:TURN;
   const left=Math.max(0,(R.deadline-now())/1000),b=$('.bar i'),s=$('#sec');if(b)b.style.width=(left/TT*100)+'%';if(s)s.textContent=Math.ceil(left)+'초';
@@ -879,17 +887,31 @@ function rankPage(res,last){const lb=last||isEx()?'최종 결과 보기':'다음
   app.innerHTML=`${topbar()}${header()}<h2 class="h2 gold" style="text-align:center">${isEx()?'결정전 순위':'현재 순위'}</h2><p class="desc" style="text-align:center">${isEx()?'엑스트라 라운드 참여자끼리의 결정전 점수':`${R.round+1}라운드까지의 합계`}</p>${GK()==='bomb'&&res.bm?`<div class="bsum"><span>💥 <b>${((res.bm-res.t0)/1000).toFixed(1)}초</b>에 폭발</span>${res.last&&res.ch[res.last]?`<span>막차 보너스 · <b>${esc(nm(res.last))}</b> +${BOMB_BONUS}</span>`:'<span>탈출자 없음</span>'}</div>`:''}${isEx()&&R.exBase?rankList(res.d,null,pl(),id=>sc(id)-(R.exBase[id]||0)):rankList(res.d)}
   <div id="rdy" class="fbar" data-l="${lb}">${rdyBox(lb)}</div>`;
   bindRdy();window.scrollTo(0,0)}
+function cpUsedView(){const u=R.cpUsed,L=R.loser;
+  app.innerHTML=`${topbar()}<p class="kick" style="margin-top:6px">COUPON USED</p><h1 class="ttl gold" style="font-size:36px">쿠폰 사용</h1>
+  <div class="cof cpuz"><p class="kick">☕ COFFEE COUPON</p>${face(u.pk)}<h2>${esc(PICKNM[u.pk])}님이<br>쿠폰을 사용했습니다</h2><p>게임을 다시 시작할까요?</p></div>
+  <div id="rdy" class="fbar" data-l="다시 시작하기">${rdyBox('다시 시작하기')}</div><button class="lnk" id="bk">← 방 목록</button>`;
+  bindRdy();$('#bk').onclick=leave}
+let cpMatchArm=0;
+async function useMatchCoupon(){const L=R.loser,pk=P()[L]&&P()[L].pk;if(L!==pid||!pk||R.cpUsed)return;
+  const b=$('#mcp');if(Date.now()-cpMatchArm>3000){cpMatchArm=Date.now();if(b)b.textContent='한 번 더 누르면 사용';return}
+  if(b){b.disabled=true;b.textContent='사용 중…'}
+  const ok=await api.claim(`rooms/${code}/cpUsed`,{pk,t:now()});if(!ok)return;
+  const r=await cpChange(pk,c=>c-1,'use');
+  if(!r||!(r.d<0)){await api.set(`rooms/${code}/cpUsed`,null);toast('남은 쿠폰이 없어요');return}
+  api.set(`rooms/${code}/ready`,null)}
 function end(){
   const tied=R.tied||[],L=R.loser;
+  if(L&&R.cpUsed)return cpUsedView();
   if(!L&&tied.length>1){
     app.innerHTML=`${hero('공동 꼴등 발생')}<div class="roul gold">${tied.map(i=>esc(nm(i))).join(' · ')}</div>${rankList()}
 <p class="wait">잠시 후 운명의 룰렛이 돌아갑니다</p>`;return}
   const show=()=>{const W=[...ids()].sort((a,b)=>P()[b].chips-P()[a].chips)[0];
     app.innerHTML=`${topbar()}<p class="kick" style="margin-top:6px">GAME OVER</p><h1 class="ttl gold" style="font-size:36px">최종 결과</h1>
-    <div class="cof"><p class="kick">TODAY'S COFFEE</p>${av(L)}<h2>${esc(nm(L))}</h2><p>${L===pid?'잘 마시겠습니다 ☕':'님이 커피를 삽니다 ☕'}</p></div>
+    <div class="cof"><p class="kick">TODAY'S COFFEE</p>${av(L)}<h2>${esc(nm(L))}</h2><p>${L===pid?'잘 마시겠습니다 ☕':'님이 커피를 삽니다 ☕'}</p>${(()=>{const pk=L===pid&&P()[L]&&P()[L].pk,n=pk?cpN(pk):0;return n>0?`<button class="mcp" id="mcp">쿠폰 사용하기 <small>보유 ${n}장</small></button>`:''})()}</div>
     <p class="sec">FINAL STANDINGS</p>${rankList(null,L)}
     <div id="rdy" class="fbar" data-l="다음 게임 고르기">${rdyBox('다음 게임 고르기')}</div><button class="lnk" id="bk">← 방 목록</button>`;
-    bindRdy();$('#bk').onclick=leave};
+    bindRdy();$('#bk').onclick=leave;if($('#mcp'))$('#mcp').onclick=useMatchCoupon};
   if(tied.length>1&&R.spin&&now()-R.spin<3600){
     app.innerHTML=`${hero('운명의 룰렛')}<div class="roul gold" id="rl"></div>`;let i=0;clearInterval(roulT);
     roulT=setInterval(()=>{const e=$('#rl');if(!e)return clearInterval(roulT);e.textContent=nm(tied[i++%tied.length])},90);
@@ -956,7 +978,7 @@ function couponView(force){const k=cpSel(),v=k?'p'+k:'all';
       $('#tbk').onclick=()=>{if(history.length>1&&cpBack)history.back();else location.hash=''};
       $('#cpm').onclick=()=>cpChange(k,c=>c-1,'sub');$('#cpp').onclick=()=>cpChange(k,c=>c+1,'add');$('#cpe').onclick=cpEditOpen}
     window.scrollTo(0,0)}
-  if(!k){$('#cpls').innerHTML=CP_ORDER.map(cpRow).join('');
+  if(!k){$('#cpls').innerHTML=CP_ORDER.slice().sort((a,b)=>(cpN(b)||0)-(cpN(a)||0)).map(cpRow).join('');
     app.querySelectorAll('.cpr').forEach(b=>b.onclick=()=>{cpBack=true;location.hash='p'+b.dataset.k})}
   else{const n=cpN(k);
     if(!cpEdit||force){$('#cpnb').innerHTML=`<button class="cpn gold" id="cpn" aria-label="쿠폰 개수 직접 입력">${n===null?'–':n}</button>`;$('#cpn').onclick=cpEditOpen}
@@ -982,9 +1004,9 @@ function _render(){
   if(R.phase==='end')return end();
   if(R.phase==='pick')return pickView();
 }
-if(code){R=undefined;api.presence(`rooms/${code}/online/${pid}`);api.sub('rooms/'+code,v=>{
+if(code){api.sub('coupons',v=>{CP=v||{};if(R&&R.phase==='end'&&R.loser===pid&&!R.cpUsed)render()});R=undefined;api.presence(`rooms/${code}/online/${pid}`);api.sub('rooms/'+code,v=>{
   const pp=R&&R.phase,pr=R&&R.round;R=v;
-  const key=JSON.stringify([v&&v.phase,v&&v.round,v&&v.loser,v&&v.spin,v&&v.tied,v&&v.results&&!!v.results[v.round],v&&!!(v.players||{})[pid]]);
+  const key=JSON.stringify([v&&v.phase,v&&v.round,v&&v.loser,v&&v.spin,v&&v.tied,v&&v.results&&!!v.results[v.round],v&&!!(v.players||{})[pid],v&&v.cpUsed&&v.cpUsed.t]);
   if(v&&(v.phase!==pp||v.round!==pr))pick=null;
   if(v&&(v.phase==='reveal'||v.phase==='end')&&key===lastKey)return updRdy();lastKey=key;render()})}
 else if(MATCH){render();api.sub('rooms',v=>{ROOMS=v||{};render()})}
